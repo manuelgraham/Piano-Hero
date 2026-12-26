@@ -52,3 +52,7 @@ Chrome (no en el visor de WhatsApp).
 Código bajo licencia MIT (ver `LICENSE`). Las melodías son de dominio público o
 tradicionales; los arreglos simplificados de esta guía se comparten con la misma
 licencia.
+
+## Guía de solfeo (botón ⋯)
+
+- **Practicar solfeo**: aparece una nota en el pentagrama (clave de Sol o de Fa, tres niveles) y hay que tocarla en el teclado de la pantalla; cada vez sale una nota distinta, con aciertos y racha.

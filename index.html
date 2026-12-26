@@ -2705,6 +2705,24 @@
   .lm-exercise button{border:1.5px solid #57503f;background:#2b2a24;color:#fff;border-radius:999px;padding:9px 15px;font-weight:900;margin:4px}
   .lm-exercise button.right{background:#166534;border-color:#22c55e}.lm-exercise button.wrong{background:#7f1d1d;border-color:#ef4444}
   .lm-answer{min-height:1.6em;font-weight:900;color:#ffe066}
+
+  .lm-prac-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+  .lm-prac-controls label{font-weight:900;color:#ffe066}
+  .lm-prac-controls select{background:#191914;color:#fff;border:1.5px solid #57503f;border-radius:999px;padding:9px 12px;font-weight:800}
+  .lm-prac-controls button{border:1.5px solid #57503f;background:#2b2a24;color:#fff;border-radius:999px;padding:9px 15px;font-weight:900}
+  .lm-prac-controls button.primary{background:#ffe066;color:#2a1e02;border-color:#ffe066}
+  .lm-prac-stage{background:#f7f1de;border-radius:14px;padding:8px;margin:12px 0}
+  .lm-prac-stage svg{display:block;width:100%;height:auto}
+  .lm-prac-keys{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:12px 0}
+  .lm-prac-key{background:linear-gradient(#fff,#e9e2d2);color:#29251a;border:1px solid #b9b09a;border-radius:0 0 10px 10px;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:10px 2px;font-weight:900;font-size:1rem;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .lm-prac-key small{font-weight:700;color:#665f4d}
+  .lm-prac-key:active{transform:translateY(2px)}
+  .lm-prac-key.right{background:linear-gradient(#bbf7d0,#4ade80);border-color:#16a34a}
+  .lm-prac-key.wrong{background:linear-gradient(#fecaca,#f87171);border-color:#dc2626}
+  .lm-prac-key.hint{outline:4px solid #f5c518;outline-offset:-4px}
+  .lm-prac-feedback{min-height:1.7em;font-weight:900;font-size:1.1rem;color:#ffe066}
+  .lm-prac-score{color:#c9c2b2;font-weight:800}
+  @media(max-width:600px){.lm-prac-key{min-height:96px;font-size:.88rem}}
   @media(max-width:600px){.lm-backdrop{padding:0}.lm-sheet{border-radius:0;max-height:100dvh;padding:16px}.lm-head{top:-16px;margin:-16px 0 8px;padding-top:16px}.lm-menu-btn{width:48px;height:48px}.lm-keys{grid-template-columns:repeat(7,minmax(38px,1fr));overflow-x:auto}.lm-key{min-height:92px;font-size:.85rem}}
 </style>
 <button type="button" class="lm-menu-btn" id="lmMenuBtn" aria-label="Abrir guía de solfeo y lenguaje musical" aria-haspopup="dialog" aria-controls="lmGuide" title="Guía de solfeo">⋯</button>
@@ -2721,7 +2739,7 @@
       <a href="#lm-notas">Notas</a><a href="#lm-pentagrama">Pentagrama</a><a href="#lm-claves">Claves</a>
       <a href="#lm-figuras">Figuras</a><a href="#lm-silencios">Silencios</a><a href="#lm-compas">Compás</a>
       <a href="#lm-alteraciones">Alteraciones</a><a href="#lm-dedos">Dedos</a><a href="#lm-simbolos">Símbolos</a>
-      <a href="#lm-ejercicios">Ejercicios</a>
+      <a href="#lm-practicar">Practicar</a><a href="#lm-ejercicios">Ejercicios</a>
     </nav>
 
     <article class="lm-card" id="lm-notas">
@@ -2874,8 +2892,29 @@
       <p><strong>Acorde:</strong> varias notas a la vez. <strong>Intervalo:</strong> distancia entre dos notas. <strong>Escala:</strong> notas ordenadas subiendo o bajando. <strong>Arpegio:</strong> notas de un acorde desplegadas.</p>
     </article>
 
+
+    <article class="lm-card" id="lm-practicar">
+      <h3>10 · Practicar solfeo en el pentagrama 🎹</h3>
+      <p>Aparece una nota en el pentagrama y tienes que <strong>tocarla en el teclado de abajo</strong> (o buscarla en tu piano de verdad y luego tocarla aquí para comprobar). Cada vez sale una nota distinta, alternando, para que se te quede dónde está cada Do, Re, Mi…</p>
+      <div class="lm-prac-controls">
+        <label for="lmPracClef">Clave</label>
+        <select id="lmPracClef"><option value="sol">𝄞 Sol (mano derecha)</option><option value="fa">𝄢 Fa (mano izquierda)</option></select>
+        <label for="lmPracLevel">Nivel</label>
+        <select id="lmPracLevel"><option value="5">Empezar: Do–Sol</option><option value="7">Medio: Do–Si</option><option value="8" selected>Completo: Do–Do</option></select>
+        <button type="button" class="primary" id="lmPracStart">▶ Empezar</button>
+        <button type="button" id="lmPracListen">🔊 Escuchar nota</button>
+        <button type="button" id="lmPracHint">💡 Ver nombre</button>
+        <label style="color:#eee8da"><input type="checkbox" id="lmPracHelp" checked> Nombres en las teclas</label>
+      </div>
+      <div class="lm-prac-stage"><svg id="lmPracStaff" viewBox="0 0 640 230" role="img" aria-label="Pentagrama con la nota que tienes que tocar"></svg></div>
+      <p class="lm-prac-feedback" id="lmPracFeedback" aria-live="polite">Pulsa ▶ Empezar y toca la nota que salga en el pentagrama.</p>
+      <p class="lm-prac-score" id="lmPracScore"></p>
+      <div class="lm-prac-keys" id="lmPracKeys" aria-label="Teclado para tocar la nota"></div>
+      <div class="lm-callout">Di el nombre en voz alta antes de tocar: «esto es un Mi». Decirlo y tocarlo a la vez es lo que hace que se quede.</div>
+    </article>
+
     <article class="lm-card lm-exercise" id="lm-ejercicios">
-      <h3>10 · Ejercicios rápidos de lenguaje musical</h3>
+      <h3>11 · Ejercicios rápidos de lenguaje musical</h3>
       <p><strong>Ejercicio 1:</strong> ¿Qué nota es la letra <strong>G</strong> en Piano Hero?</p>
       <div>
         <button type="button" data-lm-answer="wrong">Fa</button>
@@ -2910,6 +2949,109 @@
     var ok=b.dataset.lmAnswer==='right'; b.classList.add(ok?'right':'wrong');
     document.getElementById('lmAnswer').textContent=ok?'✓ ¡Bien! G es Sol.':'✗ Casi: G es Sol.';
   });});
+})();
+</script>
+
+<script>
+(function(){
+  var staff=document.getElementById('lmPracStaff'); if(!staff||staff.dataset.ready)return; staff.dataset.ready='1';
+  var clefSel=document.getElementById('lmPracClef'), levelSel=document.getElementById('lmPracLevel'),
+      helpChk=document.getElementById('lmPracHelp'), keysBox=document.getElementById('lmPracKeys'),
+      feedback=document.getElementById('lmPracFeedback'), scoreBox=document.getElementById('lmPracScore');
+  var NAMES=['Do','Re','Mi','Fa','Sol','La','Si','Do'], LETTERS=['C','D','E','F','G','A','B','C'],
+      SEMIS=[0,2,4,5,7,9,11,12];
+  var current=-1, previous=-1, hits=0, tries=0, streak=0, best=0, locked=false, audioCtx=null;
+  function baseMidi(){return clefSel.value==='sol'?60:48;} /* Do central / Do grave */
+  function count(){return parseInt(levelSel.value,10);}
+  function playNote(i){
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended')audioCtx.resume();
+      var f=440*Math.pow(2,(baseMidi()+SEMIS[i]-69)/12), t=audioCtx.currentTime;
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+1.15);
+    }catch(e){}
+  }
+  function drawStaff(){
+    var sol=clefSel.value==='sol';
+    /* idx diatónico: Do=0 ... Do agudo=7. Línea inferior: Mi (2) en Sol, Sol grave (-3) en Fa */
+    var bottomIdx=sol?2:-3, spacing=22, bottomY=160, x=360;
+    var s='';
+    for(var l=0;l<5;l++){var y=bottomY-l*spacing;
+      s+='<line x1="40" y1="'+y+'" x2="610" y2="'+y+'" stroke="#4b4433" stroke-width="2"/>';}
+    s+='<text x="52" y="'+(sol?bottomY+18:bottomY-28)+'" font-size="'+(sol?118:84)+'" fill="#282315">'+(sol?'𝄞':'𝄢')+'</text>';
+    if(current>=0){
+      var y2=bottomY-(current-bottomIdx)*(spacing/2);
+      /* líneas adicionales */
+      for(var k=bottomIdx-2;k>=current;k-=2){ if(k<bottomIdx){var ly=bottomY-(k-bottomIdx)*(spacing/2);
+        s+='<line x1="'+(x-34)+'" y1="'+ly+'" x2="'+(x+34)+'" y2="'+ly+'" stroke="#4b4433" stroke-width="2"/>';}}
+      for(var k2=bottomIdx+10;k2<=current;k2+=2){var ly2=bottomY-(k2-bottomIdx)*(spacing/2);
+        s+='<line x1="'+(x-34)+'" y1="'+ly2+'" x2="'+(x+34)+'" y2="'+ly2+'" stroke="#4b4433" stroke-width="2"/>';}
+      var up=current<4;
+      s+='<line x1="'+(up?x+17:x-17)+'" y1="'+y2+'" x2="'+(up?x+17:x-17)+'" y2="'+(up?y2-78:y2+78)+'" stroke="#282315" stroke-width="3.5"/>';
+      s+='<ellipse cx="'+x+'" cy="'+y2+'" rx="19" ry="13.5" fill="#282315" transform="rotate(-14 '+x+' '+y2+')"/>';
+    } else {
+      s+='<text x="330" y="118" font-size="26" font-weight="700" fill="#665f4d" text-anchor="middle">Pulsa ▶ Empezar</text>';
+    }
+    staff.innerHTML=s;
+  }
+  function buildKeys(){
+    keysBox.innerHTML='';
+    for(var i=0;i<8;i++){(function(i){
+      var b=document.createElement('button'); b.type='button'; b.className='lm-prac-key';
+      b.setAttribute('aria-label','Tecla '+(helpChk.checked?NAMES[i]:'sin nombre'));
+      b.innerHTML=helpChk.checked?NAMES[i]+'<small>'+LETTERS[i]+'</small>':'<small>·</small>';
+      if(i>=count()){b.disabled=true;b.style.opacity='.35';}
+      b.addEventListener('click',function(){tap(i,b);});
+      keysBox.appendChild(b);
+    })(i);}
+  }
+  function updateScore(){
+    scoreBox.textContent=tries?('Aciertos: '+hits+' de '+tries+' ('+Math.round(hits/tries*100)+'%) · Racha: '+streak+' · Mejor racha: '+best):'';
+  }
+  function nextNote(){
+    locked=false;
+    keysBox.querySelectorAll('.lm-prac-key').forEach(function(k){k.classList.remove('right','wrong','hint');});
+    var n; do{n=Math.floor(Math.random()*count());}while(count()>1&&n===previous);
+    current=n; previous=n; drawStaff();
+    feedback.textContent='¿Qué nota es? Tócala en el teclado.';
+    feedback.style.color='#ffe066';
+  }
+  function tap(i,btn){
+    playNote(i);
+    if(current<0||locked)return;
+    tries++;
+    if(i===current){
+      hits++; streak++; if(streak>best)best=streak; locked=true;
+      btn.classList.add('right');
+      feedback.textContent='✓ ¡Bien! Era '+NAMES[current]+' ('+LETTERS[current]+').';
+      feedback.style.color='#4ade80'; updateScore();
+      setTimeout(nextNote,1000);
+    }else{
+      streak=0; btn.classList.add('wrong');
+      feedback.textContent='✗ Esa es '+NAMES[i]+'. Busca otra tecla…';
+      feedback.style.color='#f87171'; updateScore();
+      setTimeout(function(){btn.classList.remove('wrong');},700);
+    }
+  }
+  function reset(msg){current=-1;previous=-1;hits=0;tries=0;streak=0;best=0;locked=false;
+    drawStaff();buildKeys();updateScore();
+    feedback.textContent=msg;feedback.style.color='#ffe066';}
+  document.getElementById('lmPracStart').addEventListener('click',function(){reset('');nextNote();});
+  document.getElementById('lmPracListen').addEventListener('click',function(){
+    if(current>=0)playNote(current); else feedback.textContent='Primero pulsa ▶ Empezar.';});
+  document.getElementById('lmPracHint').addEventListener('click',function(){
+    if(current<0){feedback.textContent='Primero pulsa ▶ Empezar.';return;}
+    feedback.textContent='💡 Es '+NAMES[current]+' ('+LETTERS[current]+'). Tócala para seguir.';
+    feedback.style.color='#ffe066';
+    var k=keysBox.children[current]; if(k)k.classList.add('hint');});
+  clefSel.addEventListener('change',function(){reset('Clave cambiada. Pulsa ▶ Empezar.');});
+  levelSel.addEventListener('change',function(){reset('Nivel cambiado. Pulsa ▶ Empezar.');});
+  helpChk.addEventListener('change',buildKeys);
+  drawStaff(); buildKeys();
 })();
 </script>
 
