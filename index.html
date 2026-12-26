@@ -1,0 +1,2486 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Guía visual de notas que caen, como los vídeos de piano para principiantes, para tocar en tu piano de verdad. Tres niveles: Principiante, Medio y Experto." />
+    <link rel="icon" href="data:," />
+    <title>Piano Hero — aprende piano jugando</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101010;
+        --card: #1b1b1b;
+        --card-2: #232323;
+        --ink: #f5f2e9;
+        --ink-2: #b8b3a6;
+        --line: #34322c;
+        --yellow: #ffe066;
+        --yellow-deep: #f5c518;
+        --blue: #7dd3fc;
+        --stage-ink: #f6f1e3;
+        --stage-ink-2: #a9a294;
+        --bottom-pad: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        padding-bottom: var(--bottom-pad);
+      }
+      button, select, input { font: inherit; }
+      button { min-height: 2.75rem; cursor: pointer; }
+      button:focus-visible, select:focus-visible, input:focus-visible {
+        outline: 3px solid var(--yellow);
+        outline-offset: 2px;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      .intro { text-align: center; padding: 6px 0 18px; }
+      .intro h1 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(1.7rem, 4.5vw, 2.6rem);
+        line-height: 1.12; margin: 0 0 8px; font-weight: 700;
+      }
+      .intro h1 .nota { color: var(--yellow); }
+      .intro p { margin: 0 auto; max-width: 660px; color: var(--ink-2); line-height: 1.55; }
+      .intro strong { color: var(--ink); }
+
+      .panel {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: 20px; padding: 16px; margin-bottom: 16px;
+      }
+      .panel h2 { font-size: 0.95rem; margin: 0 0 10px; }
+      .level-seg {
+        display: flex; gap: 6px; background: var(--card-2);
+        border: 1px solid var(--line); border-radius: 14px; padding: 5px;
+      }
+      .level-seg button {
+        flex: 1; border: 0; border-radius: 10px; background: transparent;
+        color: var(--ink-2); font-weight: 800; padding: 8px 4px; line-height: 1.25;
+      }
+      .level-seg button small { display: block; font-weight: 600; font-size: 0.72rem; opacity: 0.9; }
+      .level-seg button[aria-pressed="true"] {
+        background: var(--yellow); color: #2a1e02;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+      }
+      .level-desc { margin: 10px 2px 0; color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; }
+      .level-desc strong { color: var(--yellow); }
+      /* El mismo selector, dentro de la propia canción: cambiar de nivel
+         sin subir a la parte de arriba de la página. */
+      .stage-level { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+      .stage-level-lbl {
+        font-size: 0.78rem; font-weight: 800; letter-spacing: 0.09em;
+        text-transform: uppercase; color: var(--stage-ink-2);
+      }
+      .stage-level .level-seg {
+        flex: 1; min-width: 0;
+        background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.14);
+      }
+      .stage-level .level-seg button {
+        font-size: clamp(0.84rem, 3.6vw, 1rem); padding: 7px 2px;
+      }
+      .stage-level .level-seg button small { font-size: 0.7rem; }
+
+      .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .filter-chip {
+        border: 1.5px solid var(--line); background: var(--card-2); color: var(--ink-2);
+        border-radius: 999px; padding: 5px 15px; font-weight: 700; font-size: 0.88rem; min-height: 2.4rem;
+      }
+      .filter-chip[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow-deep); color: #2a1e02; }
+      .song-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+      .song-card[hidden] { display: none; }
+      .song-card {
+        text-align: left; border: 1.5px solid var(--line); background: var(--card-2);
+        border-radius: 16px; padding: 12px; color: var(--ink);
+        position: relative; line-height: 1.35;
+      }
+      .song-card .t {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 700;
+        font-size: 1.06rem; display: block; margin-bottom: 2px;
+      }
+      .song-card .t::before {
+        content: "♪ "; color: var(--song-accent, var(--yellow)); font-family: "Public Sans", sans-serif;
+        font-size: 0.9rem; font-weight: 800;
+      }
+      .song-card .c { display: block; font-size: 0.8rem; color: var(--ink-2); font-weight: 600; }
+      .song-card .m { display: block; font-size: 0.8rem; color: var(--ink-2); margin-top: 6px; }
+      .song-card .d { display: block; font-size: 0.76rem; font-weight: 700; margin-top: 8px; color: var(--yellow); }
+      /* Marca de derechos en cada canción: libre o solo uso interno */
+      .rights {
+        display: inline-block; font-size: 0.72rem; font-weight: 800;
+        border-radius: 999px; padding: 2px 10px; margin-top: 7px; line-height: 1.5;
+      }
+      .rights.libre { background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
+      .rights.interno { background: #3a2f08; color: #fde68a; border: 1px solid #b45309; }
+      .hud .rights { margin-top: 5px; }
+      .rights-note {
+        margin-top: 10px; background: var(--card-2); border: 1px solid var(--line);
+        border-radius: 14px; padding: 11px 14px; color: var(--ink-2);
+        font-size: 0.9rem; line-height: 1.6;
+      }
+      .rights-note strong { color: var(--ink); }
+      .rights-note .rights { margin: 0 2px; vertical-align: 1px; }
+      .song-card[aria-pressed="true"] {
+        border-color: var(--yellow); background: #26231a;
+        box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+      }
+
+      .options {
+        display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center;
+        margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+        font-size: 0.88rem; color: var(--ink-2); font-weight: 600;
+      }
+      .options label { display: inline-flex; align-items: center; gap: 8px; min-height: 2.25rem; }
+      .options select {
+        min-height: 2.25rem; border-radius: 9px; border: 1px solid var(--line);
+        background: var(--card-2); color: var(--ink); padding: 4px 8px; font-weight: 600;
+      }
+      .options input[type="range"] { width: 110px; accent-color: var(--yellow-deep); min-height: 2.25rem; }
+      .options select:disabled, .options input:disabled { opacity: 0.45; }
+      .loop-btn {
+        margin-left: auto; border: 1.5px solid var(--line); background: var(--card-2);
+        color: var(--ink); border-radius: 999px; padding: 6px 16px; font-weight: 700;
+      }
+      .loop-btn[aria-pressed="true"] { background: #3a2f08; border-color: var(--yellow); color: var(--yellow); }
+
+      /* ---------- Escenario tipo vídeo Beginner ---------- */
+      .stage {
+        background: #161616;
+        border: 1px solid #2c2c2c;
+        border-radius: 22px;
+        padding: 14px 14px 16px;
+        color: var(--stage-ink);
+        box-shadow: 0 24px 50px rgba(0,0,0,0.5);
+      }
+      .hud { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 10px; }
+      .hud .now { flex: 1 1 180px; min-width: 0; }
+      .hud .now .song-name {
+        font-family: "Playfair Display", Georgia, serif; font-size: 1.18rem; font-weight: 700;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .hud .now .song-sub { font-size: 0.8rem; color: var(--stage-ink-2); font-weight: 600; }
+      .stat {
+        background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px; padding: 5px 12px; text-align: center; min-width: 76px;
+      }
+      .stat .v { font-size: 1.05rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+      .stat .k { font-size: 0.66rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--stage-ink-2); font-weight: 700; }
+      .stat.chord .v { color: var(--blue); }
+      .stat.section .v { color: var(--yellow); font-size: 0.95rem; padding-top: 2px; }
+      .stat.next { background: var(--yellow); border-color: var(--yellow-deep); min-width: 84px; }
+      .stat.next .v { color: #2a1e02; font-size: 1.35rem; line-height: 1.1; }
+      .stat.next .k { color: #6b5203; }
+      .stat.next.left-hand { background: var(--blue); border-color: #38bdf8; }
+      .stat.next.left-hand .v { color: #082f49; }
+      .stat.next.left-hand .k { color: #075985; }
+
+      .next-strip {
+        display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        margin-bottom: 10px; min-height: 2rem;
+      }
+      .next-strip .lbl { font-size: 0.78rem; font-weight: 700; color: var(--stage-ink-2); margin-right: 2px; }
+      .chip {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 2.1rem; padding: 3px 8px; border-radius: 8px;
+        background: var(--yellow); color: #2a1e02; font-weight: 800; font-size: 0.92rem;
+      }
+      .chip.left { background: var(--blue); color: #082f49; }
+      .chip.fill { background: #f3e5bb; color: #6b5203; box-shadow: inset 0 0 0 1.5px #d9b94a; }
+      .chip:first-of-type { outline: 2px solid #fff3c4; outline-offset: 1px; }
+      .next-strip .arrow { color: var(--stage-ink-2); font-size: 0.8rem; }
+
+      /* Partitura sincronizada, en papel crema para leerla bien */
+      .score-wrap {
+        background: #f7f1de; border: 1px solid #d8cdb0; border-radius: 14px;
+        padding: 8px 10px 2px; margin-bottom: 10px; color: #2a2517;
+      }
+      .score-head {
+        display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline;
+        justify-content: space-between; font-size: 0.82rem; font-weight: 800;
+      }
+      .score-head .sub { font-weight: 600; color: #6b5f3d; font-size: 0.78rem; }
+      canvas#score { display: block; width: 100%; height: 152px; }
+      .stage.grand canvas#score { height: 202px; }
+      .chip .finger {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 1.15rem; height: 1.15rem; border-radius: 50%; margin-left: 5px;
+        background: #2a1e02; color: var(--yellow); font-size: 0.72rem; font-weight: 800;
+      }
+      .chip.left .finger { background: #082f49; color: var(--blue); }
+      .sound-status { font-size: 0.9rem; font-weight: 700; color: var(--yellow); flex-basis: 100%; }
+      .sound-status.ok { color: #8ee08a; }
+      .progress { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 10px; }
+      .progress > div { height: 100%; width: 0%; border-radius: 99px; background: var(--yellow); }
+
+      .stage-wrap { position: relative; }
+      canvas#fall {
+        display: block; width: 100%;
+        height: clamp(340px, 52vh, 560px);
+        border-radius: 14px 14px 0 0;
+        background: #1a1a1a;
+      }
+      .ready-tag {
+        position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(2rem, 7vw, 3.4rem); font-weight: 700; color: var(--yellow);
+        text-shadow: 0 6px 32px rgba(0,0,0,0.8); pointer-events: none; text-align: center; padding: 16px;
+      }
+      .ready-tag.on { display: flex; }
+      .pause-tag {
+        position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+        background: rgba(10,10,10,0.45); border-radius: 14px 14px 0 0;
+        font-family: "Playfair Display", Georgia, serif; font-size: 2.2rem; font-weight: 700;
+        pointer-events: none;
+      }
+      .pause-tag.on { display: flex; }
+
+      /* Teclado de referencia, como el del vídeo: letras en las blancas */
+      .piano { position: relative; height: 158px; border-top: 3px solid #e05252; }
+      .key {
+        position: absolute; top: 0; padding: 0; margin: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+        user-select: none; -webkit-user-select: none;
+      }
+      .key.white {
+        height: 100%; z-index: 1;
+        background: linear-gradient(180deg, #ffffff 0%, #f4f1e8 80%, #e3ddcc 100%);
+        border: 1px solid #9a937e; border-top: 0;
+        border-radius: 0 0 7px 7px;
+        color: #33302a; padding-bottom: 8px;
+      }
+      .key.black {
+        height: 60%; z-index: 2;
+        background: linear-gradient(180deg, #2e2e2e 0%, #111 75%);
+        border: 1px solid #000; border-top: 0;
+        border-radius: 0 0 6px 6px;
+        color: #cfc9b8; padding-bottom: 6px;
+      }
+      .key .n { font-size: clamp(9px, 2.1vw, 13px); font-weight: 800; line-height: 1.1; pointer-events: none; }
+      .key .dot {
+        width: 7px; height: 7px; border-radius: 50%; background: #e05252;
+        margin-bottom: 3px; pointer-events: none;
+      }
+      .key.active-r { background: linear-gradient(180deg, #fff3b0, var(--yellow) 70%, var(--yellow-deep)) !important; color: #2a1e02 !important; }
+      /* Modo juego: teclear en móvil/tablet, tipo Guitar Hero */
+      .mode-seg { display:flex; gap:6px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:5px; margin-bottom:10px; }
+      .mode-seg button { flex:1; border:0; border-radius:10px; background:transparent; color:var(--stage-ink-2); font-weight:800; padding:9px 4px; line-height:1.25; }
+      .mode-seg button small { display:block; font-weight:600; font-size:.72rem; }
+      .mode-seg button[aria-pressed="true"] { background:#22c55e; color:#052e12; }
+      .game-hud { display:none; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+      .stage.game .game-hud { display:flex; }
+      .game-hud .stat { flex:1 1 90px; }
+      .stat.pct .v { color:#4ade80; font-size:1.35rem; }
+      .judge { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%) scale(.7); z-index:5; pointer-events:none; opacity:0; font-family:"Playfair Display",Georgia,serif; font-size:clamp(2rem,8vw,3.6rem); font-weight:800; text-shadow:0 6px 32px rgba(0,0,0,.85); white-space:nowrap; }
+      .judge.show { animation:judgepop .65s ease-out; }
+      .judge.good { color:#4ade80; } .judge.almost { color:#fbbf24; } .judge.bad { color:#f87171; }
+      @keyframes judgepop { 0%{opacity:0;transform:translate(-50%,-50%) scale(.6)} 18%{opacity:1;transform:translate(-50%,-58%) scale(1.12)} 35%{transform:translate(-50%,-62%) scale(1)} 75%{opacity:1} 100%{opacity:0;transform:translate(-50%,-78%) scale(1)} }
+      .stage.game .piano { touch-action:none; -webkit-tap-highlight-color:transparent; }
+      .stage.game .key { cursor:pointer; }
+      .key.pressed { filter:brightness(.82); }
+      .key.hit-good { background:linear-gradient(180deg,#bbf7d0,#22c55e 75%) !important; color:#052e12 !important; }
+      .key.hit-almost { background:linear-gradient(180deg,#fde68a,#f59e0b 75%) !important; color:#451a03 !important; }
+      .key.hit-bad { background:linear-gradient(180deg,#fecaca,#ef4444 75%) !important; color:#450a0a !important; }
+      .result { display:none; margin-top:12px; background:rgba(34,197,94,.12); border:1.5px solid #22c55e; border-radius:16px; padding:14px; text-align:center; line-height:1.6; }
+      .result.on { display:block; }
+      .result .big { font-family:"Playfair Display",Georgia,serif; font-size:2rem; font-weight:800; color:#4ade80; }
+      .key.active-l { background: linear-gradient(180deg, #bae6fd, var(--blue) 70%, #0284c7) !important; color: #082f49 !important; }
+
+      .transport { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+      .btn {
+        border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.28);
+        background: rgba(255,255,255,0.06); color: var(--stage-ink);
+        padding: 8px 20px; font-weight: 800; font-size: 0.98rem;
+      }
+      .btn.primary {
+        background: var(--yellow); border-color: var(--yellow-deep); color: #2a1e02;
+        padding: 8px 28px; font-size: 1.05rem;
+        box-shadow: 0 8px 24px rgba(245,197,24,0.28);
+      }
+      .btn:disabled { opacity: 0.42; cursor: default; box-shadow: none; }
+      .legend { margin-left: auto; display: flex; gap: 16px; font-size: 0.82rem; font-weight: 700; color: var(--stage-ink-2); flex-wrap: wrap; }
+      .legend .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+      .stage-hint { margin: 10px 2px 0; font-size: 0.88rem; color: var(--stage-ink-2); line-height: 1.55; }
+      .stage-hint strong { color: var(--stage-ink); }
+
+      .proposal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+      .proposal {
+        background: var(--card-2); border: 1px solid var(--line);
+        border-radius: 14px; padding: 11px 13px; line-height: 1.4;
+      }
+      .proposal .t { font-family: "Playfair Display", Georgia, serif; font-weight: 700; display: block; }
+      .proposal .c { display: block; font-size: 0.8rem; color: var(--ink-2); font-weight: 600; margin-top: 1px; }
+      .proposal .rights { margin-top: 6px; }
+      .proposal-note { color: var(--ink-2); line-height: 1.6; font-size: 0.92rem; margin: 0; }
+      .proposal-note strong { color: var(--ink); }
+      .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .how-card { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+      .how-card h3 { margin: 0 0 6px; font-size: 1rem; }
+      .how-card h3 .tag {
+        display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em;
+        text-transform: uppercase; border-radius: 99px; padding: 2px 9px; margin-left: 6px; vertical-align: 2px;
+      }
+      .tag.t1 { background: var(--yellow); color: #2a1e02; }
+      .tag.t2 { background: #164e63; color: #a5f3fc; }
+      .tag.t3 { background: #3b2f5e; color: #ddd6fe; }
+      .how-card p { margin: 0; color: var(--ink-2); font-size: 0.9rem; line-height: 1.55; }
+      .tips { margin: 14px 0 0; padding-left: 20px; color: var(--ink-2); line-height: 1.65; font-size: 0.92rem; }
+      .tips strong { color: var(--ink); }
+      footer { text-align: center; color: var(--ink-2); font-size: 0.82rem; line-height: 1.6; padding: 4px 12px 0; }
+      footer a { color: var(--yellow); }
+
+      @media (max-width: 900px) {
+        .song-grid { grid-template-columns: repeat(2, 1fr); }
+        .how-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 600px) {
+        .wrap { padding: 14px 10px 32px; }
+        .song-grid { grid-template-columns: repeat(2, 1fr); }
+        .proposal-grid { grid-template-columns: 1fr; }
+        .panel { padding: 13px; }
+        .stage { padding: 11px 8px 13px; border-radius: 18px; }
+        canvas#fall { height: clamp(330px, 50vh, 460px); }
+        canvas#score { height: 140px; }
+        .stage.grand canvas#score { height: 186px; }
+        .piano { height: 126px; }
+        .stat { min-width: 64px; padding: 4px 8px; }
+        .legend { margin-left: 0; }
+        .loop-btn { margin-left: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="intro">
+        <h1><span class="nota">♪</span> Sigue las notas y toca en tu piano</h1>
+        <p>Apoya el móvil en el atril, como en los vídeos de piano para principiantes:
+        las <strong>notas amarillas caen con su letra</strong> (C · D · E · F#…) sobre el teclado
+        y tú las tocas <strong>en tu piano de verdad</strong> cuando llegan a su tecla.
+        O cambia a <strong>🎮 Juego teclear</strong> dentro de la canción y toca las teclas
+        en la pantalla del móvil o la tablet: <strong>✓ verde si aciertas</strong>, ◎ casi,
+        ✗ mal, con combo y porcentaje de aciertos, tipo Guitar Hero.
+        Veinte canciones <strong>libres de derechos</strong> (dominio público o tradicionales) con los tres niveles: Para Elisa, Oda a la alegría, Bella Ciao, Canon de Pachelbel, Claro de luna, Marcha turca, Greensleeves, Gymnopédie, Preludio en Do de Bach, Nocturno y Vals de Chopin, Danubio azul, Marcha nupcial, Las cuatro estaciones, Danza húngara, El lago de los cisnes, Cascanueces, Bolero de Ravel, Amazing Grace y Scarborough Fair.
+        Arriba va la <strong>partitura</strong> avanzando al mismo tiempo: en Principiante y en Medio
+        cada nota lleva además el <strong>número del dedo</strong> con el que tocarla
+        (en Medio, en las dos manos).</p>
+      </header>
+
+      <section class="panel" aria-label="Elige nivel y canción">
+        <h2>1 · Elige tu nivel <span style="color:var(--ink-2);font-weight:600">(solo hay tres, y también está dentro de la canción)</span></h2>
+        <div class="level-seg" role="group" aria-label="Nivel de dificultad">
+          <button type="button" data-level="0" aria-pressed="true">Principiante<small>una mano · como el Beginner</small></button>
+          <button type="button" data-level="1" aria-pressed="false">Medio<small>dos manos · con dedos</small></button>
+          <button type="button" data-level="2" aria-pressed="false">Experto<small>dos manos, rápido</small></button>
+        </div>
+        <p class="level-desc" id="levelDesc"></p>
+
+        <h2 style="margin-top:18px">2 · Elige la canción</h2>
+        <div class="rights-note"><strong>Todas las canciones de esta versión son <span class="rights libre">✓ Libres de derechos</span></strong> (dominio público o tradicionales). <span id="rightsCounts"></span></div>
+        <div class="filter-row" role="group" aria-label="Filtrar canciones">
+          <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">Todas</button>
+          <button type="button" class="filter-chip" data-filter="clasica" aria-pressed="false">Clásicas</button>
+          <button type="button" class="filter-chip" data-filter="balada" aria-pressed="false">Baladas y pop</button>
+          <button type="button" class="filter-chip" data-filter="libre" aria-pressed="false">✓ Libres de derechos</button>
+        </div>
+        <div class="song-grid" id="songGrid"></div>
+
+        <div class="options">
+          <label>Empezar en
+            <select id="startSection" aria-label="Empezar en"></select>
+          </label>
+          <label>Letras en las notas
+            <select id="nameMode" aria-label="Letras en las notas">
+              <option value="letters" selected>C · D · E</option>
+              <option value="solfege">Do · Re · Mi</option>
+              <option value="none">Sin letras</option>
+            </select>
+          </label>
+          <label>Sonido de la guía
+            <select id="soundMode" aria-label="Sonido de la guía">
+              <option value="full" selected>Melodía + acompañamiento</option>
+              <option value="backing">Solo acompañamiento</option>
+              <option value="off">Sin sonido</option>
+            </select>
+          </label>
+          <label>Velocidad
+            <input type="range" id="speed" min="50" max="140" step="5" value="100" aria-label="Velocidad" />
+            <span id="speedVal">100%</span>
+          </label>
+          <label>Volumen
+            <input type="range" id="volume" min="0" max="100" step="5" value="100" aria-label="Volumen" />
+          </label>
+          <button type="button" class="loop-btn" id="loopBtn" aria-pressed="false">↻ Repetir en bucle</button>
+        </div>
+      </section>
+
+      <section class="stage" id="stage" aria-label="Guía de notas que caen">
+        <div class="hud">
+          <div class="now">
+            <div class="song-name" id="hudSong">—</div>
+            <div class="song-sub" id="hudSub">—</div>
+            <div id="hudRights"></div>
+          </div>
+          <div class="stat section"><div class="v" id="hudSection">Tema</div><div class="k">Parte</div></div>
+          <div class="stat chord"><div class="v" id="hudChord">—</div><div class="k">Acorde</div></div>
+          <div class="stat next" id="nextStat"><div class="v" id="hudNext">—</div><div class="k">Toca ahora</div></div>
+        </div>
+        <div class="mode-seg" role="group" aria-label="Modo de uso">
+          <button type="button" data-mode="guide" aria-pressed="true">🎹 Guía piano real<small>notas que caen · tocas en tu piano</small></button>
+          <button type="button" data-mode="game" aria-pressed="false">🎮 Juego teclear<small>toca las teclas aquí · aciertos y %</small></button>
+        </div>
+        <div class="game-hud" aria-live="polite">
+          <div class="stat pct"><div class="v" id="gamePct">—</div><div class="k">Aciertos</div></div>
+          <div class="stat"><div class="v" id="gameCombo">0</div><div class="k">Combo 🔥</div></div>
+          <div class="stat"><div class="v" id="gameCounts">✓ 0 · ◎ 0 · ✗ 0</div><div class="k">Bien · Casi · Mal</div></div>
+        </div>
+        <div class="stage-level">
+          <span class="stage-level-lbl" id="stageLevelLbl">Nivel</span>
+          <div class="level-seg" role="group" aria-labelledby="stageLevelLbl">
+            <button type="button" data-level="0" aria-pressed="true">Principiante<small>una mano</small></button>
+            <button type="button" data-level="1" aria-pressed="false">Medio<small>dos manos · dedos</small></button>
+            <button type="button" data-level="2" aria-pressed="false">Experto<small>dos manos, rápido</small></button>
+          </div>
+        </div>
+        <div class="next-strip" id="nextStrip" aria-live="polite"></div>
+        <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+
+        <div class="score-wrap" aria-label="Partitura sincronizada">
+          <div class="score-head">
+            <span id="scoreTitle">Partitura · con número de dedo</span>
+            <span class="sub" id="scoreSub">1 pulgar · 2 índice · 3 medio · 4 anular · 5 meñique</span>
+          </div>
+          <canvas id="score" aria-label="Partitura que avanza con la guía; la nota actual va marcada en rojo"></canvas>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="fall" aria-label="Notas amarillas cayendo sobre el teclado, como en los vídeos de piano"></canvas>
+          <div class="ready-tag" id="readyTag">Prepárate…</div>
+          <div class="pause-tag" id="pauseTag">Pausa</div>
+          <div class="judge" id="judge" aria-live="polite"></div>
+        </div>
+
+        <div class="piano" id="piano" aria-label="Teclado: en modo juego, toca las teclas aquí"></div>
+        <div class="result" id="gameResult" aria-live="polite"></div>
+
+        <div class="transport">
+          <button type="button" class="btn primary" id="playBtn">▶ Empezar guía</button>
+          <button type="button" class="btn" id="chorusBtn">▶ Ir al estribillo</button>
+          <button type="button" class="btn" id="pauseBtn" disabled>❚❚ Pausar</button>
+          <button type="button" class="btn" id="restartBtn" disabled>↻ Desde el principio</button>
+          <button type="button" class="btn" id="stopBtn" disabled>■ Parar</button>
+          <button type="button" class="btn" id="soundTestBtn">🔊 Probar sonido</button>
+          <span class="sound-status" id="soundStatus" aria-live="polite"></span>
+          <div class="legend">
+            <span><span class="dot" style="background:var(--yellow)"></span>Mano derecha</span>
+            <span id="legendFill" hidden><span class="dot" style="background:#f3e5bb"></span>Acorde entre medias</span>
+            <span><span class="dot" style="background:var(--blue)"></span>Mano izquierda</span>
+          </div>
+        </div>
+        <p class="stage-hint" id="stageHint"></p>
+        <audio id="guideAudio" preload="auto" playsinline hidden></audio>
+        <audio id="testAudio" preload="auto" playsinline hidden></audio>
+      </section>
+
+      <section class="panel" style="margin-top:16px" aria-label="Cómo funciona cada nivel">
+        <h2>Cómo funciona cada nivel</h2>
+        <div class="how-grid">
+          <div class="how-card">
+            <h3>Principiante <span class="tag t1">1 mano</span></h3>
+            <p>El nivel más bajo, como el «Beginner» de los vídeos: caen las notas amarillas
+            de la melodía, con su letra dentro y casi al ritmo real, para que no suene lento.
+            La melodía cae con su letra y el acompañamiento suena por debajo.
+            Encima va la <strong>partitura</strong> avanzando a la vez, y cada nota —en la caída y en
+            la partitura— lleva el <strong>número del dedo</strong> con el que tocarla:
+            1 pulgar, 2 índice, 3 medio, 4 anular y 5 meñique. Así se aprende a leer y a colocar
+            la mano a la vez.
+            El acompañamiento arpegiado suena solo por debajo, así la canción se reconoce y suena
+            completa tocando únicamente la melodía con la mano derecha en tu piano.</p>
+          </div>
+          <div class="how-card">
+            <h3>Medio <span class="tag t2">2 manos · tranquilo</span></h3>
+            <p>Se suman los bajos de la mano izquierda en azul, en la parte grave del teclado,
+            al ritmo normal de la canción. Sin agobios: un bajo por acorde y la melodía amarilla
+            de siempre. Un bajo por acorde, en la zona grave. La partitura pasa a pentagrama doble (sol y fa) y <strong>los
+            números de dedo se quedan en las dos manos</strong>: amarillo en la derecha y azul en
+            la izquierda, en la caída, en la partitura y en la tira de «Siguen:».</p>
+          </div>
+          <div class="how-card">
+            <h3>Experto <span class="tag t3">2 manos · rápido</span></h3>
+            <p>El tempo sube, las notas caen más deprisa y la mano izquierda rellena con bajos y
+            arpegios entre nota y nota. En «la pieza» caen además las tríadas enteras del modo
+            medio del vídeo: (B D F#) · (G B D) · (E G B) · (F# A# C#).
+            Es el arreglo más parecido a tocar la pieza completa, ya sin números de dedo.</p>
+          </div>
+        </div>
+        <ul class="tips">
+          <li><strong>Encuentra tu sitio en el piano:</strong> el punto rojo marca el
+          <strong>Do central (C4)</strong>, justo a la izquierda del grupo de dos teclas negras
+          que hay en el centro de tu teclado. Las letras de las teclas blancas se repiten en
+          cada octava: C D E F G A B.</li>
+          <li><strong>Leer la partitura:</strong> la línea roja vertical marca la nota que toca
+          ahora; las de la derecha son las que vienen. En Principiante y en Medio el número en el
+          círculo sobre cada nota es el dedo (1 pulgar … 5 meñique) —amarillo en la mano derecha
+          y azul, bajo el pentagrama de fa, en la izquierda— y el mismo número va dentro
+          de la nota que cae y en la tira de «Siguen:». Los sostenidos y bemoles (♯ ♭) van marcados
+          en cada nota que los lleva, para no tener que recordar la armadura.</li>
+          <li><strong>Cuándo tocar:</strong> cuando la nota amarilla llega a la línea roja y su
+          tecla se ilumina. La tira de arriba («Siguen: F# → F# → G…») te avisa de lo que viene
+          sin tener que mirar solo la caída.</li>
+          <li><strong>Para practicar una parte:</strong> pulsa «▶ Ir a: Estribillo» (o elige
+          «Empezar en: Estribillo»), baja la velocidad al 60–70% y activa «Repetir en bucle».
+          Cuando ya te salga, sube la velocidad hasta el 140% o cambia el sonido a
+          «Solo acompañamiento» para que la melodía la pongas tú en el piano.</li>
+          <li><strong>Si no suena:</strong> pulsa «🔊 Probar sonido» junto a los botones de la guía:
+          debe oírse un arpegio (Mi Sol Si Mi) aunque el volumen de la guía esté a cero, y el aviso
+          junto a los botones dirá «Sonando ✓» cuando Chrome confirme que está reproduciendo.
+          Si dice «Sonando ✓» pero no oyes nada, el sonido está saliendo por otro sitio: sube el
+          volumen multimedia del teléfono, quita el modo silencio y desconecta los auriculares
+          Bluetooth. Y si abriste el archivo desde WhatsApp, ábrelo en Chrome: el visor de
+          WhatsApp no deja sonar el piano. Para la guía, comprueba además que
+          «Sonido de la guía» no esté en «Sin sonido» y que el deslizador de Volumen no esté a cero.</li>
+          <li><strong>Si suena flojo en el móvil:</strong> el volumen de la guía ya va al máximo;
+          sube también el del teléfono y, si puedes, apoya el móvil cerca del piano o usa un
+          altavoz pequeño: el acompañamiento arpegiado se nota mucho más.</li>
+          <li><strong>Pantalla encendida:</strong> mientras la guía o el juego están
+          en marcha, Piano Hero pide a Chrome que no apague la pantalla por suspensión;
+          al pausar o parar la suelta. Si tu navegador no lo permite, sube el tiempo
+          de suspensión de la tablet o el móvil.</li>
+          <li><strong>En horizontal se ve mejor:</strong> gira el móvil o la tablet en el atril
+          para que el teclado de la guía sea más ancho y se parezca más al tuyo.</li>
+        </ul>
+      </section>
+
+      <footer>Arreglos simplificados de obras en dominio público y melodías tradicionales, contrastados con partituras y tutoriales con letras en línea. Donde la obra tiene varios movimientos o temas, la ficha dice cuál es el que suena. Piano Hero es software libre; consulta el README del repositorio.</footer>
+    </div>
+
+    <script>
+    (function () {
+      "use strict";
+
+      /* ================= Datos de canciones =================
+         melody: "tiempoEnPulsos:Nota:duraciónEnPulsos" separados por espacios.
+         chords: "tiempo|bajo|notasDelAcorde|duración|nombre" separados por ";".
+      */
+
+      /* Ayudas para escribir arreglos sin repetir cadenas enormes. */
+      function seqMelody(start, notes, step) {
+        return notes.trim().split(/\s+/).map(function (n, i) {
+          return (start + i * step) + ":" + n + ":" + step;
+        }).join(" ");
+      }
+      function altMelody(start, a, b, pairs) {
+        var out = [];
+        for (var i = 0; i < pairs; i++) {
+          out.push((start + i) + ":" + a + ":0.5");
+          out.push((start + i + 0.5) + ":" + b + ":0.5");
+        }
+        return out.join(" ");
+      }
+      function lineMelody(start, spec) {
+        var t = start, out = [];
+        spec.trim().split(/\s+/).forEach(function (tok) {
+          var p = tok.split(":");
+          var d = p[1] ? parseFloat(p[1]) : 1;
+          if (p[0] !== "R") out.push(t + ":" + p[0] + ":" + d);
+          t += d;
+        });
+        return out.join(" ");
+      }
+      function repSpec(spec, times) {
+        var out = [];
+        for (var i = 0; i < times; i++) out.push(spec);
+        return out.join(" ");
+      }
+      /* Arpegio de un compás de 4 pulsos a semicorcheas, como el
+         Preludio en Do de Bach: el dibujo de 3 notas girando. */
+      function arpBars(start, patterns) {
+        return patterns.map(function (pat, i) {
+          return seqMelody(start + i * 4,
+            repSpec(pat, 5) + " " + pat.split(" ")[0], 0.25);
+        }).join(" ");
+      }
+      /* Acordes reutilizables: "bajo|notas|nombre" para loopChords. */
+      var CH = {
+        C: "C3|G3,C4,E4|Do", G: "G3|G3,B3,D4|Sol", F: "F3|F3,A3,C4|Fa",
+        Am: "A3|A3,C4,E4|Lam", Em: "E3|E3,G3,B3|Mim", Dm: "D3|D3,F3,A3|Rem",
+        D: "D3|D3,F#3,A3|Re", A: "A2|A3,C#4,E4|La", E: "E3|E3,G#3,B3|Mi",
+        Bm: "B2|B3,D4,F#4|Sim", Fsm: "F#2|F#3,A3,C#4|Fa#m",
+        Gm: "G2|G3,Bb3,D4|Solm", Cm: "C3|C3,Eb3,G3|Dom",
+        Eb: "Eb3|Eb3,G3,Bb3|Mib", Ab: "Ab2|Ab3,C4,Eb4|Lab",
+        Fm: "F3|F3,Ab3,C4|Fam", Bb7: "Bb2|Bb2,D3,F3|Sib7",
+        A7: "A2|A3,C#4,E4,G4|La7", B7: "B2|B2,D#3,F#3,A3|Si7",
+        D7: "D3|D3,F#3,A3,C4|Re7", G7: "G2|G3,B3,D4,F4|Sol7",
+        Dm7: "D3|D3,F3,A3,C4|Rem7",
+        Gmaj7: "G2|B3,D4,F#4|Solmaj7", Dmaj7: "D3|A3,C#4,F#4|Remaj7",
+        Csm: "C#3|C#3,E3,G#3|Do#m", Gs: "G#2|G#3,C4,D#4|Sol#"
+      };
+      function loopChords(pattern, step, repeats, offset) {
+        var parts = pattern.split(";");
+        var out = [];
+        for (var r = 0; r < repeats; r++) {
+          for (var i = 0; i < parts.length; i++) {
+            var q = parts[i].split("|");
+            out.push(((offset || 0) + r * parts.length * step + i * step) + "|" + q[0] + "|" + q[1] + "|" + step + "|" + q[2]);
+          }
+        }
+        return out.join(";");
+      }
+
+      var SONGS = [
+        {
+          id: "elisa", cat: "clasica", rights: "libre", title: "Para Elisa", composer: "Beethoven",
+          mood: "Ahora sí, en su tonalidad original, La menor: E D# E D# E B D C A… con los arpegios C E A y E G# B, la parte central y la vuelta al tema. Acordes Lam y Mi, como en los tutoriales.",
+          accent: "#f5b942", bpm: 54, beatsPerBar: 1.5, flats: false, keyLabel: "La menor · Lam Mi", timeSig: ["3", "8"], barOffset: 0.5,
+          melody: "0:E5:0.25 0.25:D#5:0.25 0.5:E5:0.25 0.75:D#5:0.25 1:E5:0.25 1.25:B4:0.25 1.5:D5:0.25 1.75:C5:0.25 2:A4:0.5 2.75:C4:0.25 3:E4:0.25 3.25:A4:0.25 3.5:B4:0.5 4.25:E4:0.25 4.5:G#4:0.25 4.75:B4:0.25 5:C5:0.5 5.75:E4:0.25 6:E5:0.25 6.25:D#5:0.25 6.5:E5:0.25 6.75:D#5:0.25 7:E5:0.25 7.25:B4:0.25 7.5:D5:0.25 7.75:C5:0.25 8:A4:0.5 8.75:C4:0.25 9:E4:0.25 9.25:A4:0.25 9.5:B4:0.5 10.25:E4:0.25 10.5:C5:0.25 10.75:B4:0.25 11:A4:1.5 12.5:B4:0.5 13:C5:0.25 13.25:D5:0.25 13.5:E5:0.5 14:G4:0.5 14.5:F5:0.25 14.75:E5:0.25 15:D5:0.5 15.5:F4:0.5 16:E5:0.25 16.25:D5:0.25 16.5:C5:0.5 17:E4:0.5 17.5:D5:0.25 17.75:C5:0.25 18:B4:0.5 18.5:E4:0.5 19:E5:0.25 19.25:D#5:0.25 19.5:E5:0.25 19.75:D#5:0.25 20:E5:0.25 20.25:B4:0.25 20.5:D5:0.25 20.75:C5:0.25 21:A4:0.5 21.75:C4:0.25 22:E4:0.25 22.25:A4:0.25 22.5:B4:0.5 23.25:E4:0.25 23.5:C5:0.25 23.75:B4:0.25 24:A4:1.5",
+          chords: "0|A3|A3,C4,E4|2|Lam;2|A3|A3,C4,E4|1.5|Lam;3.5|E3|E3,G#3,B3|1.5|Mi;5|A3|A3,C4,E4|1.5|Lam;6.5|A3|A3,C4,E4|1.5|Lam;8|A3|A3,C4,E4|1.5|Lam;9.5|E3|E3,G#3,B3|1.5|Mi;11|A3|A3,C4,E4|1.5|Lam;12.5|E3|E3,G3,B3|1.5|Mim;14|G3|G3,B3,D4|1.5|Sol;15.5|F3|F3,A3,C4|1.5|Fa;17|A3|A3,C4,E4|1.5|Lam;18.5|A3|A3,C4,E4|2.5|Lam;21|A3|A3,C4,E4|1.5|Lam;22.5|E3|E3,G#3,B3|1.5|Mi;24|A3|A3,C4,E4|1.5|Lam",
+          sections: "0|Tema;12.5|Parte grande;18.5|Vuelta al tema", totalBeats: 25.5
+        },
+        {
+          id: "oda", cat: "clasica", rights: "libre", title: "Oda a la alegría", composer: "Beethoven · Himno de Europa",
+          mood: "La que todo el mundo tararea, en Do mayor y solo teclas blancas: E E F G G F E D… con su parte central y la vuelta. Acordes Do y Sol.",
+          accent: "#fb7185", bpm: 100, beatsPerBar: 4, flats: false, keyLabel: "Do mayor · Do Sol",
+          melody: "0:E4:1 1:E4:1 2:F4:1 3:G4:1 4:G4:1 5:F4:1 6:E4:1 7:D4:1 8:C4:1 9:C4:1 10:D4:1 11:E4:1 12:E4:1.5 13.5:D4:0.5 14:D4:2 16:E4:1 17:E4:1 18:F4:1 19:G4:1 20:G4:1 21:F4:1 22:E4:1 23:D4:1 24:C4:1 25:C4:1 26:D4:1 27:E4:1 28:D4:1.5 29.5:C4:0.5 30:C4:2 32:D4:1 33:D4:1 34:E4:1 35:C4:1 36:D4:1 37:E4:0.5 37.5:F4:0.5 38:E4:1 39:C4:1 40:D4:1 41:E4:0.5 41.5:F4:0.5 42:E4:1 43:D4:1 44:C4:1 45:D4:1 46:G3:2 48:E4:1 49:E4:1 50:F4:1 51:G4:1 52:G4:1 53:F4:1 54:E4:1 55:D4:1 56:C4:1 57:C4:1 58:D4:1 59:E4:1 60:D4:1.5 61.5:C4:0.5 62:C4:2",
+          chords: "0|C3|G3,C4,E4|4|Do;4|G3|G3,B3,D4|4|Sol;8|C3|G3,C4,E4|4|Do;12|G3|G3,B3,D4|4|Sol;16|C3|G3,C4,E4|4|Do;20|G3|G3,B3,D4|4|Sol;24|C3|G3,C4,E4|4|Do;28|C3|G3,C4,E4|4|Do;32|G3|G3,B3,D4|4|Sol;36|C3|G3,C4,E4|4|Do;40|G3|G3,B3,D4|4|Sol;44|G3|G3,B3,D4|4|Sol;48|C3|G3,C4,E4|4|Do;52|G3|G3,B3,D4|4|Sol;56|C3|G3,C4,E4|4|Do;60|C3|G3,C4,E4|4|Do",
+          sections: "0|Tema;32|Parte grande;48|Vuelta al tema", totalBeats: 64
+        },
+        {
+          id: "bellaciao", cat: "balada", rights: "libre", title: "Bella Ciao", composer: "Tradicional italiana",
+          mood: "Tradicional italiana, en La menor y casi solo teclas blancas: E A B C A… dos vueltas completas. Acordes Lam Rem Lam Mi.",
+          accent: "#e05252", bpm: 132, beatsPerBar: 4, flats: false, keyLabel: "La menor · Lam Rem Mi",
+          melody: "0:E4:0.5 0.5:A4:0.5 1:B4:0.5 1.5:C5:1 2.5:A4:1.5 4:E4:0.5 4.5:A4:0.5 5:B4:0.5 5.5:C5:1 6.5:A4:1.5 8:E4:0.5 8.5:A4:0.5 9:B4:0.5 9.5:C5:0.5 10:B4:0.5 10.5:A4:0.5 11:C5:0.5 11.5:B4:0.5 12:A4:1 13:E5:1 14:E5:1 15:E5:1 16:E5:1 17:D5:1 18:E5:1 19:F5:0.5 19.5:F5:0.5 20:F5:1 21:E5:0.5 21.5:D5:0.5 22:E5:1 23:E5:1 24:D5:1 25:C5:1 26:B4:1 27:E5:1 28:C5:1 29:B4:1 30:A4:2 32:E4:0.5 32.5:A4:0.5 33:B4:0.5 33.5:C5:1 34.5:A4:1.5 36:E4:0.5 36.5:A4:0.5 37:B4:0.5 37.5:C5:1 38.5:A4:1.5 40:E4:0.5 40.5:A4:0.5 41:B4:0.5 41.5:C5:0.5 42:B4:0.5 42.5:A4:0.5 43:C5:0.5 43.5:B4:0.5 44:A4:1 45:E5:1 46:E5:1 47:E5:1 48:E5:1 49:D5:1 50:E5:1 51:F5:0.5 51.5:F5:0.5 52:F5:1 53:E5:0.5 53.5:D5:0.5 54:E5:1 55:E5:1 56:D5:1 57:C5:1 58:B4:1 59:E5:1 60:C5:1 61:B4:0.5 61.5:G#4:0.5 62:A4:2",
+          chords: "0|A3|A3,C4,E4|4|Lam;4|D3|D3,F3,A3|4|Rem;8|A3|A3,C4,E4|4|Lam;12|E3|E3,G#3,B3|4|Mi;16|A3|A3,C4,E4|4|Lam;20|D3|D3,F3,A3|4|Rem;24|A3|A3,C4,E4|4|Lam;28|E3|E3,G#3,B3|4|Mi;32|A3|A3,C4,E4|4|Lam;36|D3|D3,F3,A3|4|Rem;40|A3|A3,C4,E4|4|Lam;44|E3|E3,G#3,B3|4|Mi;48|A3|A3,C4,E4|4|Lam;52|D3|D3,F3,A3|4|Rem;56|A3|A3,C4,E4|4|Lam;60|A3|A3,C4,E4|4|Lam",
+          sections: "0|Tema;32|Estribillo", totalBeats: 64
+        },
+        {
+          id: "canon", cat: "clasica", rights: "libre", title: "Canon de Pachelbel", composer: "Johann Pachelbel",
+          mood: "En Re mayor, como en la partitura: la melodía baja F# E D C# B A B C# sobre los ocho acordes que se repiten siempre (Re La Sim Fa#m Sol Re Sol La), y luego la variación a negras.",
+          accent: "#fbbf24", bpm: 72, beatsPerBar: 4, flats: false, keyLabel: "Re mayor · Re La Sim Fa#m Sol",
+          source: "https://gissimusic.com/en/sheet-music/pachelbel-canon",
+          melody:
+            lineMelody(0, "F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 " +
+                          "D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2") + " " +
+            lineMelody(32, "D5 F#5 A5 G5 F#5 D5 F#5 E5 D5 B4 D5 A4 G4 B4 A4 G4") + " " +
+            lineMelody(48, "F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:4"),
+          chords: loopChords([CH.D, CH.A, CH.Bm, CH.Fsm, CH.G, CH.D, CH.G, CH.A].join(";"), 2, 4) +
+                  ";64|D3|D3,F#3,A3|4|Re",
+          sections: "0|Tema;32|Parte grande;48|Vuelta al tema;64|Final", totalBeats: 68
+        },
+        {
+          id: "claro", cat: "clasica", rights: "libre", title: "Claro de luna", composer: "Beethoven · Sonata n.º 14, 1.er movimiento",
+          mood: "En Do# menor, como en la partitura: los tresillos G# C# E girando sin parar y después la melodía que entra encima (G#… G# A, G# F# B, E). En Principiante tocas primero los tresillos y luego la melodía, con la misma mano.",
+          accent: "#93c5fd", bpm: 56, beatsPerBar: 4, flats: false, keyLabel: "Do# menor · Do#m La Sol# Mi",
+          source: "https://piano.org/songs/moonlight-sonata/",
+          melody:
+            seqMelody(0, repSpec("G#3 C#4 E4", 8) +
+              " A3 C#4 E4 A3 C#4 E4 A3 D4 F#4 A3 D4 F#4" +
+              " G#3 C4 F#4 G#3 C#4 E4 G#3 C#4 D#4 F#3 C4 D#4", 1 / 3) + " " +
+            lineMelody(16, "G#4:3 G#4 G#4:2 A4:2 G#4:2 F#4 B4 E4:4 " +
+                           "G#4:3 G#4 G#4:2 F#4:2 E4:4") + " " +
+            seqMelody(32, repSpec("G#3 C#4 E4", 12), 1 / 3) + " " +
+            lineMelody(44, "E4:4"),
+          chords: loopChords([CH.Csm, CH.Csm, CH.F, CH.Gs, CH.Csm, CH.Gs,
+                              CH.F, CH.E, CH.E, CH.Csm, CH.F, CH.E].join(";"), 4, 1),
+          sections: "0|Tema (tresillos);16|Parte grande (melodía);32|Vuelta al tema", totalBeats: 48
+        },
+        {
+          id: "turca", cat: "clasica", rights: "libre", title: "Marcha turca", composer: "Mozart · Rondo alla Turca, K. 331",
+          mood: "En La menor: el giro B A G# A y a subir (C… D C B C, E… F E D# E) hasta el Do agudo, la parte en Do mayor y vuelta al tema. Acordes Lam Mi y Do Sol en el centro.",
+          accent: "#f87171", bpm: 112, beatsPerBar: 2, flats: false, keyLabel: "La menor · Lam Mi Do Sol", timeSig: ["2", "4"],
+          source: "https://www.epiano.org/songs/rondo-alla-turca",
+          melody:
+            lineMelody(0, "B4:.25 A4:.25 G#4:.25 A4:.25 C5:.5 R:.5 " +
+                          "D5:.25 C5:.25 B4:.25 C5:.25 E5:.5 R:.5 " +
+                          "F5:.25 E5:.25 D#5:.25 E5:.25 " +
+                          "B5:.25 A5:.25 G#5:.25 A5:.25 B5:.25 A5:.25 G#5:.25 A5:.25 " +
+                          "C6:1 R:1 " +
+                          "B4:.25 A4:.25 G#4:.25 A4:.25 C5:.5 R:.5 " +
+                          "D5:.25 C5:.25 B4:.25 C5:.25 E5:.5 R:.5 " +
+                          "F5:.25 E5:.25 D#5:.25 E5:.25 A4:4") + " " +
+            lineMelody(22, "E5 F5 G5:.5 G5:.5 A5:.5 G5:.5 F5:.5 E5:.5 D5 E5 F5 " +
+                           "G5:.5 G5:.5 A5:.5 G5:.5 F5:.5 E5:.5 D5 C5 D5") + " " +
+            lineMelody(36, "B4:.25 A4:.25 G#4:.25 A4:.25 C5:.5 R:.5 " +
+                           "D5:.25 C5:.25 B4:.25 C5:.25 E5:.5 R:.5 " +
+                           "F5:.25 E5:.25 D#5:.25 E5:.25 " +
+                           "B5:.25 A5:.25 G#5:.25 A5:.25 B5:.25 A5:.25 G#5:.25 A5:.25 " +
+                           "C6:1 R:1 " +
+                           "B4:.25 A4:.25 G#4:.25 A4:.25 C5:.5 R:.5 " +
+                           "D5:.25 C5:.25 B4:.25 C5:.25 E5:.5 R:.5 " +
+                           "F5:.25 E5:.25 D#5:.25 E5:.25 A4:6"),
+          chords: loopChords([CH.Am, CH.E].join(";"), 2, 5, 0) + ";20|A3|A3,C4,E4|2|Lam;" +
+                  loopChords([CH.C, CH.G].join(";"), 2, 3, 22) + ";34|C3|G3,C4,E4|2|Do;" +
+                  loopChords([CH.Am, CH.E].join(";"), 2, 5, 36),
+          sections: "0|Tema;22|Parte grande;36|Vuelta al tema", totalBeats: 56
+        },
+        {
+          id: "greensleeves", cat: "clasica", rights: "libre", title: "Greensleeves", composer: "Tradicional inglesa",
+          mood: "En La menor, estrofa y estribillo: A C D E F E D B G A B… con el G# de las cadencias y el estribillo desde el Sol agudo. Acordes Lam Do Sol Mi.",
+          accent: "#4ade80", bpm: 96, beatsPerBar: 3, flats: false, keyLabel: "La menor · Lam Sol Mi Do",
+          source: "https://www.epiano.org/songs/greensleeves",
+          melody:
+            lineMelody(0, "A4 C5:2 D5 E5:2 F5:.5 E5:.5 D5:2 B4 G4 A4 B4 " +
+                          "C5:2 A4 A4 G#4 A4 B4:2 G#4 E4:2") + " " +
+            lineMelody(24, "A4 C5:2 D5 E5:2 F5:.5 E5:.5 D5:2 B4 G4 A4 B4 " +
+                           "C5:2 B4 A4:2 G#4 F#4 G#4 A4:3") + " " +
+            lineMelody(48, "G5:3 G5:1.5 F#5:.5 E5 D5:2 B4 G4 A4 B4 " +
+                           "C5:2 A4 C5 B4 A4 G#4 F#4 G#4 A4:3"),
+          chords: loopChords([CH.Am, CH.C, CH.G, CH.G, CH.Am, CH.E, CH.E, CH.Am].join(";"), 3, 1, 0) + ";" +
+                  loopChords([CH.Am, CH.C, CH.G, CH.G, CH.Am, CH.E, CH.E, CH.Am].join(";"), 3, 1, 24) + ";" +
+                  loopChords([CH.C, CH.C, CH.G, CH.G, CH.Am, CH.E, CH.E, CH.Am].join(";"), 3, 1, 48),
+          sections: "0|Estrofa;24|Estrofa (cierre);48|Estribillo", totalBeats: 72
+        },
+        {
+          id: "gymnopedie", cat: "clasica", rights: "libre", title: "Gymnopédie n.º 1", composer: "Erik Satie",
+          mood: "La que suena en todas partes, en Re mayor y a tres: dos acordes meciéndose (Solmaj7 y Remaj7) y la melodía flotando encima, F# A, G F# C#, B C# D, A… Entra tras la intro de 4 compases, como en la partitura.",
+          accent: "#a5b4fc", bpm: 66, beatsPerBar: 3, flats: false, keyLabel: "Re mayor · Solmaj7 Remaj7",
+          source: "https://piano.org/songs/gymnopedie-no-1/",
+          melody:
+            lineMelody(12, "R F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4:3 F#4:6") + " " +
+            lineMelody(30, "R F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4:3") + " " +
+            lineMelody(42, "C#5:3 F#5:3 E4:3 D4:3") + " " +
+            lineMelody(54, "R F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4:3 F#4:3"),
+          chords: loopChords([CH.Gmaj7, CH.Dmaj7].join(";"), 3, 11) +
+                  ";66|G2|B3,D4,F#4|3|Solmaj7",
+          sections: "0|Intro;12|Tema;42|Parte grande;54|Vuelta al tema", totalBeats: 69
+        },
+        {
+          id: "preludio", cat: "clasica", rights: "libre", title: "Preludio en Do mayor", composer: "J. S. Bach · BWV 846",
+          mood: "El de El clave bien temperado: un solo dibujo de arpegio girando compás a compás (G C E, G C E…) mientras la armonía viaja de Do a Sol y vuelve. En Principiante es todo mano derecha, sin parar.",
+          accent: "#fde68a", bpm: 60, beatsPerBar: 4, flats: false, keyLabel: "Do mayor · arpegios",
+          source: "https://www.epiano.org/songs/bach-prelude-in-c",
+          melody:
+            arpBars(0, ["G4 C5 E5", "A4 D5 F5", "G4 D5 F5", "G4 C5 E5",
+                        "A4 E5 A5", "F#4 A4 D5", "G4 D5 G5", "E4 G4 C5",
+                        "E4 G4 C5", "D4 F#4 C5", "D4 G4 B4", "E4 G4 C#5",
+                        "D4 A4 D5", "D4 F4 B4", "C4 G4 C5", "A3 C4 F4"]) + " " +
+            arpBars(64, ["G4 C5 E5"]) + " " + lineMelody(68, "C5:4"),
+          chords: loopChords([CH.C, CH.Dm7, CH.G7, CH.C, CH.Am, CH.D7, CH.G, CH.C,
+                              CH.Am, CH.D7, CH.G, CH.A7, CH.Dm, CH.G7, CH.C, CH.F,
+                              CH.C, CH.C].join(";"), 4, 1),
+          sections: "0|Tema;32|Parte grande;64|Final", totalBeats: 72
+        },
+        {
+          id: "nocturno", cat: "clasica", rights: "libre", title: "Nocturno de Chopin", composer: "Chopin · Op. 9 n.º 2, en Mib mayor",
+          mood: "El nocturno más conocido, en su tonalidad original de Mib mayor (tres bemoles): Bb, G… F G F Eb Bb, y la subida al Do agudo. Adornos simplificados, melodía tal cual. Acordes Mib Lab Fam Sib7.",
+          accent: "#c4b5fd", bpm: 54, beatsPerBar: 4, flats: "full", keyLabel: "Mib mayor · Mib Lab Fam Sib7",
+          source: "https://piano.org/songs/nocturne-op9-no2/",
+          melody:
+            lineMelody(0, "Bb4 G5:3 F5 G5 F5 Eb5 Bb4:2 G5:2 C5 C6:2 G5 Bb5 Ab5 G5:2 " +
+                          "F5:2 G5:2 D5 Eb5 C5:2 Bb4 D6:2 C6 Bb5 Ab5 G5 Ab5 C5 D5 Eb5:2") + " " +
+            lineMelody(40, "Bb4 G5:3 F5 G5 F5 Eb5 Bb4:2 G5:2 C5 C6:2 G5 Bb5 Ab5 G5:2 " +
+                           "F5:2 G5:2 D5 Eb5 C5:2 Bb4 D6:2 C6 Bb5 Ab5 G5 Ab5 C5 D5 Eb5:2"),
+          chords: loopChords([CH.Eb, CH.Ab, CH.Fm, CH.Bb7, CH.Eb,
+                              CH.Ab, CH.Fm, CH.Bb7, CH.Eb, CH.Bb7].join(";"), 4, 2),
+          sections: "0|Tema;40|Parte grande", totalBeats: 80
+        },
+        {
+          id: "vals-chopin", cat: "clasica", rights: "libre", title: "Vals de Chopin", composer: "Chopin · Vals en La menor, B. 150",
+          mood: "El vals en La menor que todo el mundo aprende: E A B C… C D E F, B… y la parte que sube a Mi mayor (E F# G# A). A tres, como un vals. Acordes Lam Rem Mi.",
+          accent: "#f9a8d4", bpm: 108, beatsPerBar: 3, flats: false, keyLabel: "La menor · Lam Rem Mi",
+          source: "https://clefsight.com/pieces/chopin-frederic-chopin-waltz-in-a-minor-b-150-dc8604",
+          melody:
+            lineMelody(0, "E4 A4 B4 C5:2 D5 E5:2 F5 B4:3 E5 D5 C5 B4 A4 G#4 A4:3") + " " +
+            lineMelody(21, "E4 A4 B4 C5:2 D5 E5:2 F5 B4:3 E5 D5 C5 B4 A4 G#4 A4:3") + " " +
+            lineMelody(42, "E5 F#5 G#5 A5:2 B5 C6:2 B5 A5:3 G#5 A5 B5 C6 B5 A5 G#5:3") + " " +
+            lineMelody(63, "E4 A4 B4 C5:2 D5 E5:2 F5 B4:3 E5 D5 C5 B4 A4 G#4 A4:3"),
+          chords: loopChords([CH.Am, CH.Dm, CH.Am, CH.E, CH.Am, CH.Dm, CH.E].join(";"), 3, 4),
+          sections: "0|Tema;42|Parte grande;63|Vuelta al tema", totalBeats: 84
+        },
+        {
+          id: "danubio", cat: "clasica", rights: "libre", title: "El Danubio azul", composer: "Johann Strauss II",
+          mood: "El vals de Viena, en Re mayor: D F# A… y las respuestas agudas A A, F# F#. Dos vueltas al tema principal, a tres. Acordes Re y La7.",
+          accent: "#38bdf8", bpm: 120, beatsPerBar: 3, flats: false, keyLabel: "Re mayor · Re La7",
+          source: "https://www.epiano.org/songs/the-blue-danube",
+          melody:
+            lineMelody(0, "D4 F#4 A4 A4:2 A5 A5 F#5:2 F#5 D5:2 " +
+                          "D4 F#4 A4 A4:2 A5 A5 G5:2 G5 C#5:2 " +
+                          "C#4 E4 B4 B4:2 B5 B5 G5:2 G5 C#5:2 " +
+                          "C#4 E4 B4 B4:2 B5 B5 F#5:2 F#5:3") + " " +
+            lineMelody(48, "D4 F#4 A4 A4:2 A5 A5 F#5:2 F#5 D5:2 " +
+                           "D4 F#4 A4 A4:2 A5 A5 G5:2 G5 C#5:2 " +
+                           "C#4 E4 B4 B4:2 B5 B5 G5:2 G5 C#5:2 " +
+                           "C#4 E4 B4 B4:2 B5 B5 F#5:2 D5:3"),
+          chords: loopChords([CH.D, CH.D, CH.D, CH.D, CH.D, CH.A7, CH.A7, CH.A7,
+                              CH.A7, CH.A7, CH.A7, CH.A7, CH.A7, CH.A7, CH.D, CH.D].join(";"), 3, 2),
+          sections: "0|Tema;48|Parte grande (otra vuelta)", totalBeats: 96
+        },
+        {
+          id: "nupcial", cat: "clasica", rights: "libre", title: "Marcha nupcial", composer: "Mendelssohn · Sueño de una noche de verano",
+          mood: "La de las bodas, en Do mayor: fanfarria de trompetas (C… E… G…) y el tema que baja C B F# A G F D. Acordes Do Lam Rem Sol.",
+          accent: "#fde68a", bpm: 104, beatsPerBar: 4, flats: false, keyLabel: "Do mayor · Do Lam Rem Sol",
+          source: "https://piano.org/songs/wedding-march/",
+          melody:
+            lineMelody(0, "C4 C4 C4 C4 E4 E4 E4 E4 G4 G4 G4 G4") + " " +
+            lineMelody(12, "C5:2 B4 F#4 A4 G4 F4 D4 C4 D4 G3 D4 E4 C4:.5 E4:.5 G4 C5") + " " +
+            lineMelody(28, "C5:2 B4 F#4 A4 G4 F4 D4 C4 E4 D4 E4 D4:2 C4:2 E4 G4 C5:2"),
+          chords: loopChords([CH.C, CH.C, CH.C, CH.Am, CH.Dm, CH.C, CH.C,
+                              CH.Am, CH.Dm, CH.C, CH.G, CH.C].join(";"), 4, 1),
+          sections: "0|Fanfarria;12|Tema;28|Parte grande", totalBeats: 48
+        },
+        {
+          id: "primavera", cat: "clasica", rights: "libre", title: "Las cuatro estaciones (Primavera)", composer: "Vivaldi · La primavera, Allegro",
+          mood: "El ritornello de La primavera, en Mi mayor: G# G# G#, F# E, B… repetido como un eco, con su cierre G# A B A G# F# D# B E. Acordes Mi Si7 La.",
+          accent: "#86efac", bpm: 100, beatsPerBar: 4, flats: false, keyLabel: "Mi mayor · Mi Si7 La",
+          source: "https://tomus.app/melodies/spring",
+          melody:
+            lineMelody(0, "G#4:.5 G#4:.5 G#4:.25 F#4:.25 E4:.5 B4:2 " +
+                          "G#4:.5 G#4:.5 G#4:.25 F#4:.25 E4:.5 B4:2 " +
+                          "G#4:.5 A4:.25 B4:.25 A4:.5 G#4:.5 F#4:.5 D#4:.5 B3:.5 E4:1.5 R:.5") + " " +
+            lineMelody(14, "G#4:.5 G#4:.5 G#4:.25 F#4:.25 E4:.5 B4:2 " +
+                           "G#4:.5 G#4:.5 G#4:.25 F#4:.25 E4:.5 B4:2 " +
+                           "G#4:.5 A4:.25 B4:.25 A4:.5 G#4:.5 F#4:.5 D#4:.5 B3:.5 E4:1.5 R:.5") + " " +
+            lineMelody(28, "E5:.5 G#5:.5 B5 G#5:.5 E5:.5 F#5 E5:2") + " " +
+            lineMelody(34, "G#4:.5 G#4:.5 G#4:.25 F#4:.25 E4:.5 B4:2 " +
+                           "G#4:.5 G#4:.5 G#4:.25 F#4:.25 E4:.5 B4:2 " +
+                           "G#4:.5 A4:.25 B4:.25 A4:.5 G#4:.5 F#4:.5 D#4:.5 B3:.5 E4:1.5 R:.5"),
+          chords: loopChords([CH.E, CH.E, CH.B7, CH.E, CH.E, CH.E, CH.B7, CH.E,
+                              CH.A, CH.E, CH.B7, CH.E].join(";"), 4, 1),
+          sections: "0|Tema;28|Parte grande;34|Vuelta al tema", totalBeats: 48
+        },
+        {
+          id: "hungara", cat: "clasica", rights: "libre", title: "Danza húngara n.º 5", composer: "Brahms",
+          mood: "La más famosa de Brahms, en Sol menor como la versión orquestal: D G Bb G, F# G A G… con su parte central y vuelta. Rápida y con garra. Acordes Solm Rem7 Dom.",
+          accent: "#fb923c", bpm: 116, beatsPerBar: 2, flats: true, keyLabel: "Sol menor · Solm Rem7 Dom", timeSig: ["2", "4"],
+          source: "https://www.epiano.org/songs/hungarian-dance-no-5",
+          melody:
+            lineMelody(0, "D4:1.5 G4:.5 Bb4:1.5 G4:.5 F#4:1.5 G4:.25 A4:.25 G4:2 " +
+                          "Eb4:1.5 F#4:.25 G4:.25 D4:2 C4:.25 Bb3:.25 Bb3:.25 A3:.25 A3:.75 D4:.25 G3:2") + " " +
+            lineMelody(16, "D4:1.5 G4:.5 Bb4:1.5 G4:.5 F#4:1.5 G4:.25 A4:.25 G4:2 " +
+                           "Eb4:1.5 F#4:.25 G4:.25 D4:2 C4:.25 Bb3:.25 Bb3:.25 A3:.25 A3:.75 D4:.25 G3:2") + " " +
+            lineMelody(32, "D5:1.5 C5:.5 D5:1.5 C5:.5 Eb5:1.5 D5:.5 Bb4:2 " +
+                           "A4:1.5 Bb4:.5 C5:2 D5:1.5 C5:.5 Bb4:1.5 A4:.5 G4:2") + " " +
+            lineMelody(48, "D4:1.5 G4:.5 Bb4:1.5 G4:.5 F#4:1.5 G4:.25 A4:.25 G4:2 " +
+                           "Eb4:1.5 F#4:.25 G4:.25 D4:2 C4:.25 Bb3:.25 Bb3:.25 A3:.25 A3:.75 D4:.25 G3:2"),
+          chords: loopChords([CH.Gm, CH.Gm, CH.D7, CH.Gm, CH.Cm, CH.Gm, CH.D7, CH.Gm].join(";"), 2, 4),
+          sections: "0|Tema;32|Parte grande;48|Vuelta al tema", totalBeats: 64
+        },
+        {
+          id: "lago", cat: "clasica", rights: "libre", title: "El lago de los cisnes", composer: "Chaikovski · Tema del cisne",
+          mood: "El tema del oboe del acto II, en Si menor: F#… B C# D E, F# D, F# D, y la subida C# D E F# G A. Acordes Sim Sol Mim La.",
+          accent: "#e2e8f0", bpm: 72, beatsPerBar: 4, flats: false, keyLabel: "Si menor · Sim Sol Mim La",
+          source: "https://www.epiano.org/songs/swan-lake-theme",
+          melody:
+            lineMelody(0, "F#5:2 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:1.5 D5:.5 F#5:1.5 D5:.5 " +
+                          "F#5:1.5 B4:.5 D5:.5 B4:.5 G4:.5 D5:.5 B4:2 E5:.5 D5:.5 C#5") + " " +
+            lineMelody(16, "F#5:2 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:1.5 D5:.5 F#5:1.5 D5:.5 " +
+                           "F#5:1.5 B4:.5 D5:.5 B4:.5 G4:.5 D5:.5 B4:4") + " " +
+            lineMelody(32, "C#5 D5 E5 F#5 G5:2 A5:2 G5 F#5 G5 A5 B5:2 A5 G5") + " " +
+            lineMelody(48, "F#5:2 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:1.5 D5:.5 F#5:1.5 D5:.5 " +
+                           "F#5:1.5 B4:.5 D5:.5 B4:.5 G4:.5 D5:.5 B4:4"),
+          chords: loopChords([CH.Bm, CH.Bm, CH.G, CH.Em, CH.Bm, CH.Bm, CH.G, CH.Bm,
+                              CH.A, CH.G, CH.Bm, CH.Bm, CH.Bm, CH.Bm, CH.G, CH.Bm].join(";"), 4, 1),
+          sections: "0|Tema;32|Parte grande;48|Vuelta al tema", totalBeats: 64
+        },
+        {
+          id: "cascanueces", cat: "clasica", rights: "libre", title: "Cascanueces (Hada de Azúcar)", composer: "Chaikovski · Danza del Hada de Azúcar",
+          mood: "La celesta de El cascanueces, en Mi menor y una octava más baja para el piano: G E G F#, D# E D D D, C# C# C# C C C, B E C E B. Notas cortitas, de puntillas. Acordes Mim Si7 Do.",
+          accent: "#fbcfe8", bpm: 84, beatsPerBar: 2, flats: false, keyLabel: "Mi menor · Mim Si7 Do", timeSig: ["2", "4"],
+          source: "https://www.epiano.org/songs/dance-of-the-sugar-plum-fairy",
+          melody:
+            lineMelody(0, "G5:.25 E5:.25 G5:.5 F#5 " +
+                          "D#5:.5 E5:.5 D5:.25 D5:.25 D5:.5 " +
+                          "C#5:.25 C#5:.25 C#5:.5 C5:.25 C5:.25 C5:.5 " +
+                          "B4:.25 E5:.25 C5:.25 E5:.25 B4") + " " +
+            lineMelody(8, "G5:.25 E5:.25 G5:.5 F#5 C5:.5 B4:.5 G5:.25 G5:.25 G5:.5 " +
+                          "F#5:.25 F#5:.25 F#5:.5 E5:.25 E5:.25 E5:.5 " +
+                          "D#5:.5 F#5:.5 E5:.5 F#5:.25 D#5:.25") + " " +
+            lineMelody(16, "G5:.25 E5:.25 G5:.5 F#5 " +
+                           "D#5:.5 E5:.5 D5:.25 D5:.25 D5:.5 " +
+                           "C#5:.25 C#5:.25 C#5:.5 C5:.25 C5:.25 C5:.5 " +
+                           "B4:.25 E5:.25 C5:.25 E5:.25 E5") + " " +
+            lineMelody(24, "G5:.25 E5:.25 G5:.5 F#5 " +
+                           "D#5:.5 E5:.5 D5:.25 D5:.25 D5:.5 " +
+                           "C#5:.25 C#5:.25 C#5:.5 C5:.25 C5:.25 C5:.5 " +
+                           "B4:.25 E5:.25 C5:.25 E5:.25 E5:3"),
+          chords: loopChords([CH.Em, CH.B7, CH.Em, CH.Em, CH.Em, CH.C,
+                              CH.B7, CH.Em, CH.Em, CH.B7, CH.Em, CH.Em,
+                              CH.Em, CH.B7, CH.Em, CH.Em].join(";"), 2, 1),
+          sections: "0|Tema;8|Parte grande;16|Vuelta al tema;24|Final", totalBeats: 34
+        },
+        {
+          id: "bolero", cat: "clasica", rights: "libre", title: "Bolero de Ravel", composer: "Maurice Ravel · Primer tema",
+          mood: "El primer tema entero, solo teclas blancas en Do mayor: C B C D C B A C… sobre el pedal de Do que no para, como la caja del Bolero. A tres, sin prisa. Acordes Do Sol.",
+          accent: "#fca5a5", bpm: 72, beatsPerBar: 3, flats: false, keyLabel: "Do mayor · Do Sol",
+          source: "https://www.epiano.org/songs/bolero",
+          melody:
+            lineMelody(0, "C5:2 B4 C5 D5:2 C5 B4 A4 C5:3 C5:2 A4 C5 B4 C5 " +
+                          "A4 G4 E4 F4 G4:2 F4 E4 D4 E4 F4 G4 A4:2 G4 " +
+                          "A4 B4 A4 G4 F4 E4 D4 E4 D4 C4:2 D4 E4 F4 G4") + " " +
+            lineMelody(48, "D4 G4:2 D5:2 C5 B4 A4 B4 C5:3 D5:2 C5 B4 C5 B4 " +
+                           "A4 C5 B4 A4 F4:2 F4 F4 F4 A4 C5 A4 B4 G4 F4 " +
+                           "F4 F4 F4 A4 B4 G4 A4 F4 D4 D4 C4 D4 C4:3"),
+          chords: loopChords([CH.C, CH.C, CH.G, CH.C].join(";"), 3, 8),
+          sections: "0|Tema;48|Parte grande", totalBeats: 96
+        },
+        {
+          id: "amazing", cat: "clasica", rights: "libre", title: "Amazing Grace", composer: "Tradicional · himno «New Britain»",
+          mood: "En Sol mayor y solo teclas blancas: D G B G B A G E D… dos vueltas completas al himno. Acordes Sol Do Re Mim.",
+          accent: "#fcd34d", bpm: 84, beatsPerBar: 3, flats: false, keyLabel: "Sol mayor · Sol Do Re Mim",
+          source: "https://musicnotesdir.com/piece/amazing-grace-easy-piano/",
+          melody:
+            lineMelody(0, "D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:2 E4 D4:2 D4 G4:2 " +
+                          "B4:.5 G4:.5 B4:2 A4 D5:2 B4 D5:2 B4:.5 G4:.5 B4:2 " +
+                          "A4 G4:2 E4 D4:2 D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:2") + " " +
+            lineMelody(42, "D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:2 E4 D4:2 D4 G4:2 " +
+                           "B4:.5 G4:.5 B4:2 A4 D5:2 B4 D5:2 B4:.5 G4:.5 B4:2 " +
+                           "A4 G4:2 E4 D4:2 D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:2"),
+          chords: loopChords([CH.G, CH.G, CH.D, CH.G, CH.C, CH.G, CH.Em,
+                              CH.D, CH.G, CH.G, CH.D, CH.G, CH.C, CH.G].join(";"), 3, 2),
+          sections: "0|Estrofa;42|Parte grande (otra vuelta)", totalBeats: 84
+        },
+        {
+          id: "scarborough", cat: "clasica", rights: "libre", title: "Scarborough Fair", composer: "Tradicional inglesa · modo dórico",
+          mood: "En Re dórico, solo teclas blancas: D D, A A A, E F E, D… con ese sonido antiguo que no es mayor ni menor. Acordes Rem Fa Do Sol Lam Mim.",
+          accent: "#a7f3d0", bpm: 96, beatsPerBar: 3, flats: false, keyLabel: "Re dórico · Rem Fa Sol Lam",
+          source: "https://segvpiano.com/songs/scarborough-fair/",
+          melody:
+            lineMelody(0, "D4:2 D4 A4:1.5 A4:.5 A4 E4 F4 E4 D4:3 " +
+                          "A4:2 C5 D5:2 C5 A4 B4 G4 A4:2 R") + " " +
+            lineMelody(24, "D5:2 D5 C5:2 A4 A4 G4 F4 E4:3 " +
+                           "D4:2 A4 G4:2 F4 E4 D4 C4 D4:3"),
+          chords: loopChords([CH.Dm, CH.Dm, CH.Dm, CH.Dm, CH.F, CH.C, CH.G, CH.Am,
+                              CH.Dm, CH.F, CH.Am, CH.Em, CH.Dm, CH.G, CH.Em, CH.Dm].join(";"), 3, 1),
+          sections: "0|Tema;24|Parte grande", totalBeats: 48
+        }
+      ];
+
+      /* Solo tres niveles. Principiante es el más bajo, como el Beginner del vídeo. */
+      var LEVELS = [
+        { name: "Principiante", factor: 0.92, fall: 2.7,
+          desc: "<strong>Principiante · una mano, con partitura y número de dedo.</strong> El nivel más bajo, como el «Beginner» de los vídeos: la melodía amarilla con su letra y, dentro de cada nota y en la partitura, el número del dedo con el que tocarla (1 pulgar · 2 índice · 3 medio · 4 anular · 5 meñique). En la pieza la melodía es la del vídeo con letras —(F# F# F# E D) x2 · G F# E · F# F# F# E D · F# F# F# G F# · E D E D C#— sobre Bm · Sol · Mim · Fa#. Casi al ritmo real, con el acompañamiento arpegiado sonando por debajo. Toca en tu piano con la mano derecha." },
+        { name: "Medio", factor: 1.0, fall: 2.5,
+          desc: "<strong>Medio · dos manos sin agobio, con número de dedo en las dos.</strong> La melodía amarilla de siempre más los bajos azules de la mano izquierda, al ritmo normal (en la pieza, los del modo fácil del vídeo: B · G · E · F#). La partitura pasa a pentagrama doble (clave de sol y clave de fa) y cada nota —derecha e izquierda— lleva su número de dedo en la caída, en la partitura y en la tira de «Siguen:» (1 pulgar · 2 índice · 3 medio · 4 anular · 5 meñique, en cada mano)." },
+        { name: "Experto", factor: 1.22, fall: 1.9,
+          desc: "<strong>Experto · dos manos a ritmo alto.</strong> Tempo más rápido, notas que caen deprisa y la mano izquierda rellenando con bajos y arpegios (en la pieza, con las tríadas del modo medio del vídeo: (B D F#) · (G B D) · (E G B) · (F# A# C#)). La partitura sigue arriba, en pentagrama doble y sin números de dedo." }
+      ];
+
+      /* ================= Utilidades musicales ================= */
+      var BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+      function noteToMidi(s) {
+        var m = /^([A-G])(#|b)?(\d)$/.exec(s);
+        var v = (parseInt(m[3], 10) + 1) * 12 + BASE[m[1]];
+        if (m[2] === "#") v += 1;
+        if (m[2] === "b") v -= 1;
+        return v;
+      }
+      function isBlack(midi) { return [1, 3, 6, 8, 10].indexOf(((midi % 12) + 12) % 12) >= 0; }
+      var SOLFEGE = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+      var SOLFEGE_FLAT = ["Do", "Do#", "Re", "Mib", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "Sib", "Si"];
+      var LETTERS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      var LETTERS_FLAT = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
+      /* Tonalidades de bemoles (Mib mayor del Nocturno de Chopin):
+         flats:"full" escribe Reb, Mib, Solb, Lab y Sib como tales. */
+      var LETTERS_FLAT_FULL = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+      var SOLFEGE_FLAT_FULL = ["Do", "Reb", "Re", "Mib", "Mi", "Fa", "Solb", "Sol", "Lab", "La", "Sib", "Si"];
+      function noteName(midi, flats) {
+        var pc = ((midi % 12) + 12) % 12;
+        if (nameMode === "letters") {
+          return (flats === "full" ? LETTERS_FLAT_FULL : flats ? LETTERS_FLAT : LETTERS)[pc];
+        }
+        if (nameMode === "none") return "";
+        return (flats === "full" ? SOLFEGE_FLAT_FULL : flats ? SOLFEGE_FLAT : SOLFEGE)[pc];
+      }
+
+      function parseSong(song) {
+        if (song._parsed) return song._parsed;
+        var melody = song.melody.trim().split(/\s+/).map(function (tok) {
+          var p = tok.split(":");
+          return { beat: parseFloat(p[0]), midi: noteToMidi(p[1]), dur: parseFloat(p[2]), hand: "R" };
+        });
+        var chords = song.chords.split(";").map(function (tok) {
+          var p = tok.split("|");
+          return {
+            beat: parseFloat(p[0]), bass: noteToMidi(p[1]),
+            tones: p[2].split(",").map(noteToMidi),
+            dur: parseFloat(p[3]), name: p[4]
+          };
+        });
+        var sections = (song.sections || "0|Tema").split(";").map(function (tok) {
+          var p = tok.split("|");
+          return { beat: parseFloat(p[0]), name: p[1] };
+        });
+        song._parsed = { melody: melody, chords: chords, sections: sections };
+        return song._parsed;
+      }
+
+      function clampToLeft(midi) { while (midi > 59) midi -= 12; while (midi < 40) midi += 12; return midi; }
+
+      function chordAtBeat(data, beat) {
+        var ch = data.chords[0];
+        data.chords.forEach(function (c) { if (beat >= c.beat) ch = c; });
+        return ch;
+      }
+      /* Notas del acorde entre medias (solo Principiante, canciones con
+         fills): con la misma mano derecha, como en el vídeo Beginner.
+         - Bajo una nota larga de la melodía, la nota del acorde que queda
+           una tercera por debajo, a mitad de la nota.
+         - En los huecos entre frase y frase, el acorde arpegiado subiendo
+           a corcheas, sin alejarse más de una octava de la melodía.
+         Van marcadas kind:"fill" y se dibujan claritas para distinguirlas
+         de la melodía, que sigue siendo la protagonista. */
+      function buildFills(song, data) {
+        var fills = [];
+        var mel = data.melody;
+        function toneBelow(ch, midi) {
+          var best = null, bestScore = Infinity;
+          ch.tones.forEach(function (t) {
+            for (var oct = -12; oct <= 24; oct += 12) {
+              var cand = t + oct;
+              var below = midi - cand;
+              if (below < 2 || below > 9) continue;
+              var score = Math.abs(below - 3);
+              if (score < bestScore) { bestScore = score; best = cand; }
+            }
+          });
+          return best;
+        }
+        mel.forEach(function (n, i) {
+          var next = mel[i + 1];
+          if (n.dur >= 2) {
+            var at = n.beat + 1;
+            if (!next || at < next.beat) {
+              var p = toneBelow(chordAtBeat(data, at), n.midi);
+              if (p !== null) fills.push({ beat: at, midi: p, dur: 0.5, hand: "R", kind: "fill" });
+            }
+          }
+          var gapStart = n.beat + n.dur;
+          var gapEnd = next ? next.beat : song.totalBeats;
+          if (gapEnd - gapStart >= 1) {
+            // Arpegio del acorde subiendo: 3ª, 5ª/7ª, fundamental una
+            // octava arriba y 3ª una octava arriba, reiniciando en cada
+            // cambio de acorde (Bm: B3 D4 F#4 B4; La: A3 C#4 E4 A4…).
+            for (var b = gapStart; b < gapEnd - 0.01; b += 0.5) {
+              var ch = chordAtBeat(data, b);
+              var tones = ch.tones.slice().sort(function (x, y) { return x - y; });
+              var pattern = tones.length >= 3
+                ? [tones[1], tones[2], tones[0] + 12, tones[1] + 12]
+                : tones;
+              var idx = Math.round((b - ch.beat) / 0.5) % pattern.length;
+              fills.push({ beat: b, midi: pattern[idx], dur: 0.5, hand: "R", kind: "fill" });
+            }
+          }
+        });
+        return fills;
+      }
+
+      // Notas que caen según el nivel: Principiante melodía (amarilla) y,
+      // donde la canción lo lleva, notas del acorde entre medias.
+      function buildChart(song, levelIdx) {
+        var data = parseSong(song);
+        var notes = data.melody.map(function (n) {
+          return { beat: n.beat, midi: n.midi, dur: n.dur, hand: "R", kind: "melody" };
+        });
+        if (levelIdx === 0 && song.fills) {
+          notes = notes.concat(buildFills(song, data));
+        }
+        if (levelIdx >= 1 && song.ostinato) {
+          // la pieza: la izquierda es el ostinato, no un bajo por acorde.
+          // Medio: la nota grave de cada pulso (E3 G3 · D3 G3 · D3 F#3 ·
+          // D3 F#3), con su dedo. Experto: el dibujo entero a corcheas,
+          // con las notas dobles de los pulsos.
+          data.chords.forEach(function (ch) {
+            if (song.ostinatoFinal && ch.beat >= song.totalBeats - 4) {
+              // la pieza, compás 53: acorde final de la izquierda.
+              ["E3", "B3", "E4"].forEach(function (name) {
+                notes.push({ beat: ch.beat, midi: noteToMidi(name),
+                             dur: 3.8, hand: "L", kind: "ostinato" });
+              });
+              return;
+            }
+            var pattern = song.ostinato[Math.round(ch.beat / ch.dur) % song.ostinato.length];
+            for (var slot = 0; slot < 8; slot++) {
+              if (song.ostinatoSkipBeat === ch.beat + slot * 0.5) continue;
+              var cell = pattern[slot % pattern.length];
+              if (levelIdx === 1) {
+                if (slot % 2 === 1) continue;
+                notes.push({ beat: ch.beat + slot * 0.5, midi: noteToMidi(cell[0]),
+                             dur: 0.9, hand: "L", kind: "ostinato" });
+              } else {
+                cell.forEach(function (name) {
+                  notes.push({ beat: ch.beat + slot * 0.5, midi: noteToMidi(name),
+                               dur: 0.45, hand: "L", kind: "ostinato" });
+                });
+              }
+            }
+          });
+        } else if (levelIdx >= 1) {
+          data.chords.forEach(function (ch) {
+            notes.push({ beat: ch.beat, midi: ch.bass, dur: Math.min(ch.dur, 2), hand: "L" });
+            // Experto en la pieza: la tríada entera de la mano izquierda
+            // tal cual sale en el vídeo —(B D F#) (G B D) (E G B)
+            // (F# A# C#)— una octava por debajo de como está escrita,
+            // para que no se pise con la melodía.
+            if (levelIdx === 2 && song.expertChords) {
+              ch.tones.forEach(function (m) {
+                notes.push({ beat: ch.beat, midi: m - 12, dur: Math.min(ch.dur, 2), hand: "L", kind: "chord" });
+              });
+            }
+            if (levelIdx === 1 && ch.dur >= 4) {
+              notes.push({ beat: ch.beat + 2, midi: clampToLeft(ch.bass + 7), dur: 1.5, hand: "L" });
+            }
+          });
+        }
+        if (levelIdx === 2 && !song.ostinato) {
+          var melodyBeats = data.melody.map(function (n) { return n.beat; });
+          data.chords.forEach(function (ch) {
+            var arpIdx = 0;
+            for (var off = 0.5; off < ch.dur - 0.01; off += 0.5) {
+              var beat = ch.beat + off;
+              var onBeat = Math.abs(off - Math.round(off)) < 0.01;
+              var melodyHere = melodyBeats.some(function (b) { return Math.abs(b - beat) < 0.26; });
+              var midi;
+              if (onBeat) {
+                midi = (Math.round(off) % 2 === 1) ? clampToLeft(ch.bass + 7)
+                       : (ch.bass + 12 <= 59 ? ch.bass + 12 : ch.bass);
+              } else {
+                if (Math.abs((off % 2) - 1.5) > 0.01) continue;
+                if (melodyHere) continue;
+                midi = clampToLeft(ch.tones[arpIdx % ch.tones.length] + 12);
+                arpIdx++;
+              }
+              var clash = notes.some(function (n) {
+                return Math.abs(n.beat - beat) < 0.01 && n.midi === midi;
+              });
+              if (!clash) notes.push({ beat: beat, midi: midi, dur: 0.45, hand: "L" });
+            }
+          });
+        }
+        notes.sort(function (a, b) { return a.beat - b.beat || a.midi - b.midi; });
+        return notes;
+      }
+
+      /* ================= Digitación (número de dedo) =================
+         1 pulgar · 2 índice · 3 medio · 4 anular · 5 meñique, en las dos manos.
+         Se busca la digitación que menos obliga a mover la mano: cada dedo
+         tiene su distancia típica desde el pulgar (derecha) o desde el meñique
+         (izquierda), y se penalizan los cruces raros y el pulgar/meñique en
+         tecla negra. El paso del pulgar por debajo al subir (y el cruce por
+         encima al bajar) sí se permite, como se enseña al piano. */
+      // Ortografía de cada nota para la partitura: clase de altura ->
+      // [letra 0=Do..6=Si, alteración]. El Si bemol se escribe como tal.
+      var SPELL = [
+        [0, ""], [0, "♯"], [1, ""], [1, "♯"], [2, ""], [3, ""],
+        [3, "♯"], [4, ""], [4, "♯"], [5, ""], [6, "♭"], [6, ""]
+      ];
+      var SPELL_FLAT = [
+        [0, ""], [1, "♭"], [1, ""], [2, "♭"], [2, ""], [3, ""],
+        [4, "♭"], [4, ""], [5, "♭"], [5, ""], [6, "♭"], [6, ""]
+      ];
+      function diatonic(midi, fullFlats) {
+        var pc = ((midi % 12) + 12) % 12;
+        var octave = Math.floor(midi / 12) - 1;
+        var sp = (fullFlats ? SPELL_FLAT : SPELL)[pc];
+        return { dia: octave * 7 + sp[0], acc: sp[1] };
+      }
+      // Distancia de cada dedo en grados de la escala (teclas blancas):
+      // así una posición fija de mano (p. ej. pulgar en Si4 y meñique en
+      // Fa#5 en la pieza) no cuenta como desplazamiento.
+      var FINGER_OFFSET = {
+        R: { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4 },
+        L: { 5: 0, 4: 1, 3: 2, 2: 3, 1: 4 }
+      };
+      function fingerAnchor(midi, finger, hand) {
+        return diatonic(midi).dia - FINGER_OFFSET[hand][finger];
+      }
+      function computeFingerings(notes) {
+        ["R", "L"].forEach(function (hand) {
+          var seq = notes.filter(function (n) { return n.hand === hand; });
+          if (!seq.length) return;
+          var F = [1, 2, 3, 4, 5];
+          function startCost(n, f) {
+            var c = hand === "R" ? Math.abs(f - 3) * 0.35 : Math.abs(f - 5) * 0.3;
+            if ((f === 1 || f === 5) && isBlack(n.midi)) c += 2.2;
+            return c;
+          }
+          function stepCost(a, fa, b, fb) {
+            var d = b.midi - a.midi;
+            var shift = Math.abs(fingerAnchor(b.midi, fb, hand) - fingerAnchor(a.midi, fa, hand));
+            var c = shift * 1.6;
+            if ((fb === 1 || fb === 5) && isBlack(b.midi)) c += 2.2;
+            if (d === 0) return c + (fa === fb ? 0 : 2.5);
+            if (fa === fb) c += Math.abs(d) <= 1 ? 2.0 : 4.0; // deslizar el mismo dedo
+            // Movimiento de dedos en el sentido de la melodía:
+            var along = hand === "R" ? fb - fa : fa - fb;
+            if (d > 0 && along < 0) {
+              // Subir cruzando: pulgar por debajo (derecha) / meñique por debajo (izquierda)
+              c += (hand === "R" ? fb === 1 : fb === 5) ? 1.2 : 6;
+            }
+            if (d < 0 && along > 0) {
+              // Bajar cruzando por encima del pulgar (derecha) / del meñique (izquierda)
+              c += (hand === "R" ? fa === 1 && fb >= 3 : fa === 5 && fb <= 3) ? 1.2 : 6;
+            }
+            if (Math.abs(d) >= 7) { // salto: aterrizar con dedo de borde ayuda
+              var edge = d > 0 ? (hand === "R" ? 5 : 1) : (hand === "R" ? 1 : 5);
+              c += fb === edge ? -0.8 : 0.9;
+            }
+            return c;
+          }
+          var dp = F.map(function (f) { return startCost(seq[0], f); });
+          var parents = [];
+          for (var i = 1; i < seq.length; i++) {
+            var ndp = [], par = [];
+            F.forEach(function (fb) {
+              var best = Infinity, bestFa = 3;
+              F.forEach(function (fa, fi) {
+                var c = dp[fi] + stepCost(seq[i - 1], fa, seq[i], fb);
+                if (c < best) { best = c; bestFa = fa; }
+              });
+              ndp.push(best); par.push(bestFa);
+            });
+            dp = ndp; parents.push(par);
+          }
+          var last = 0;
+          dp.forEach(function (c, fi) { if (c < dp[last]) last = fi; });
+          var fingers = [F[last]];
+          for (var j = parents.length - 1; j >= 0; j--) {
+            fingers.unshift(parents[j][F.indexOf(fingers[0])]);
+          }
+          seq.forEach(function (n, i2) { n.finger = fingers[i2]; });
+        });
+      }
+
+      /* ================= Estado ================= */
+      var songIdx = 0, levelIdx = 0, nameMode = "letters", speedPct = 100;
+      var soundMode = "full", loopOn = false, startBeat = 0;
+      var playMode = "guide"; // guide = piano real | game = teclear aquí
+      var game = null;
+      function resetGame() {
+        game = { hits:0, almost:0, misses:0, extra:0, combo:0, maxCombo:0, judged:0 };
+        chart.forEach(function(n){ n.judged=false; n.result=null; });
+        updateGameHud();
+        var r=$("gameResult"); if(r){ r.classList.remove("on"); r.innerHTML=""; }
+      }
+      function gamePct() {
+        if(!game) return null;
+        var den = game.judged + game.extra;
+        if(!den) return null;
+        return Math.round(100 * (game.hits + game.almost) / den);
+      }
+      function updateGameHud() {
+        if(!game) return;
+        var pct = gamePct();
+        $("gamePct").textContent = pct===null ? "—" : pct + "%";
+        $("gameCombo").textContent = game.combo;
+        $("gameCounts").textContent = "✓ " + game.hits + " · ◎ " + game.almost + " · ✗ " + (game.misses + game.extra);
+      }
+      var judgeTimer=null;
+      function showJudge(text, cls) {
+        var j=$("judge"); j.textContent=text; j.className="judge " + cls;
+        void j.offsetWidth; j.classList.add("show");
+        clearTimeout(judgeTimer);
+        judgeTimer=setTimeout(function(){ j.classList.remove("show"); }, 680);
+      }
+      var noteUrlCache={};
+      function playTappedNote(midi) {
+        try {
+          if(!noteUrlCache[midi]) {
+            var buf=new Float32Array(Math.ceil(1.5*SAMPLE_RATE));
+            addEvent(buf,{midi:midi,vel:1.05,t:0,dur:1.4});
+            noteUrlCache[midi]=encodeWav(buf);
+          }
+          var a=new Audio(noteUrlCache[midi]);
+          a.volume=Math.max(.25, $("volume").value/100);
+          var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){});
+        } catch(e){}
+      }
+      function flashKey(midi, cls) {
+        var el=keyEls[midi]; if(!el) return;
+        el.classList.add(cls);
+        setTimeout(function(){ el.classList.remove(cls); }, 260);
+      }
+      function tapKey(midi) {
+        playTappedNote(midi);
+        if(playMode!=="game" || state!=="playing" || !game) { flashKey(midi,"pressed"); return; }
+        var now=songTime(), best=null, bestDt=1e9;
+        chart.forEach(function(n){
+          if(n.judged || n.midi!==midi) return;
+          var dt=Math.abs(n.t-now);
+          if(dt<bestDt){ bestDt=dt; best=n; }
+        });
+        if(best && bestDt<=0.42) {
+          best.judged=true; game.judged++; game.combo++;
+          game.maxCombo=Math.max(game.maxCombo,game.combo);
+          if(bestDt<=0.16){ best.result="good"; game.hits++; showJudge("✓ ¡Bien!","good"); flashKey(midi,"hit-good"); }
+          else if(bestDt<=0.28){ best.result="good"; game.hits++; showJudge("✓ Bien","good"); flashKey(midi,"hit-good"); }
+          else { best.result="almost"; game.almost++; showJudge("◎ Casi","almost"); flashKey(midi,"hit-almost"); }
+        } else {
+          game.extra++; game.combo=0;
+          showJudge("✗ Mal","bad"); flashKey(midi,"hit-bad");
+          if(navigator.vibrate) navigator.vibrate(35);
+        }
+        updateGameHud();
+      }
+      function checkMisses(now) {
+        if(playMode!=="game" || state!=="playing" || !game) return;
+        var changed=false;
+        chart.forEach(function(n){
+          if(!n.judged && now > n.t + 0.42) {
+            n.judged=true; n.result="miss"; game.judged++; game.misses++; game.combo=0; changed=true;
+          }
+        });
+        if(changed){ showJudge("✗ Se escapó","bad"); updateGameHud(); }
+      }
+      function showGameResult() {
+        if(playMode!=="game" || !game) return;
+        var total=chart.length;
+        var pct=total?Math.round(100*(game.hits+game.almost)/(total+game.extra)):0;
+        var stars=pct>=90?"★★★":pct>=70?"★★☆":pct>=50?"★☆☆":"☆☆☆";
+        var r=$("gameResult");
+        r.innerHTML='<div class="big">'+stars+' '+pct+'% de aciertos</div>'+
+          '✓ Bien: <strong>'+game.hits+'</strong> · ◎ Casi: <strong>'+game.almost+'</strong> · ✗ Fallos: <strong>'+(game.misses+game.extra)+'</strong><br>'+
+          'Combo máximo: <strong>'+game.maxCombo+'</strong> · Notas: '+total+
+          (pct>=90?'<br>¡Completo, casi perfecto! 🎹':pct>=70?'<br>¡Muy bien! Otra vuelta y lo bordas.':pct>=50?'<br>Bien encaminado: baja la velocidad y repite.':'<br>Sin prisa: Principiante y velocidad al 60%.');
+        r.classList.add("on");
+      }
+      var state = "idle"; // idle | playing | paused | finished
+      var chart = [], rangeLow = 60, rangeHigh = 72, keyGeom = {}, keyEls = {};
+      var secPerBeat = 0.8, totalSec = 30;
+      var lastNextKey = "";
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var canvas = $("fall"), ctx2d = canvas.getContext("2d");
+      var scoreCanvas = $("score"), sctx = scoreCanvas.getContext("2d");
+      var pianoEl = $("piano");
+
+      /* ================= Pantalla encendida (Wake Lock) =================
+         Mientras la guía/juego está en marcha se pide a Chrome que no
+         apague la pantalla por suspensión (tablet/móvil). Al pausar,
+         parar, terminar o salir de la página se libera. Si el navegador
+         no soporta Wake Lock o lo deniega, la guía sigue igual: solo
+         habrá que tocar la pantalla o subir el tiempo de suspensión. */
+      var wakeLock = null, wakeLockWanted = false, wakeLockRequesting = false;
+      function requestWakeLock() {
+        if (!wakeLockWanted || wakeLock || wakeLockRequesting) return;
+        if (!("wakeLock" in navigator) || !navigator.wakeLock ||
+            typeof navigator.wakeLock.request !== "function") return;
+        if (document.visibilityState && document.visibilityState !== "visible") return;
+        wakeLockRequesting = true;
+        try {
+          var p = navigator.wakeLock.request("screen");
+          if (!p || !p.then) { wakeLockRequesting = false; return; }
+          p.then(function (lock) {
+            wakeLockRequesting = false;
+            if (!wakeLockWanted) {
+              try { var r = lock.release(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+              return;
+            }
+            wakeLock = lock;
+            if (lock && lock.addEventListener) {
+              lock.addEventListener("release", function () {
+                if (wakeLock === lock) wakeLock = null;
+                /* Chrome lo suelta al ocultar la pestaña; si al volver la
+                   guía sigue en marcha, visibilitychange lo vuelve a pedir. */
+              });
+            }
+          }).catch(function () { wakeLockRequesting = false; });
+        } catch (e) { wakeLockRequesting = false; }
+      }
+      function releaseWakeLock() {
+        wakeLockWanted = false;
+        if (!wakeLock) return;
+        var lock = wakeLock;
+        wakeLock = null;
+        try { var r = lock.release(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+      }
+      function syncWakeLock() {
+        if (state === "playing") { wakeLockWanted = true; requestWakeLock(); }
+        else releaseWakeLock();
+      }
+
+      /* ================= Audio: piano como archivo multimedia =================
+         La guía NO suena ya por WebAudio (osciladores): en el Chrome del
+         móvil esa vía quedaba muda aunque el contexto dijera «running».
+         Ahora la canción se genera como un WAV real en memoria y se
+         reproduce con un elemento <audio>, la misma vía multimedia que
+         usa un vídeo: volumen multimedia del teléfono y confirmación
+         real de reproducción (evento «playing») para el aviso en pantalla. */
+      var guideAudio = $("guideAudio"), testAudio = $("testAudio");
+      var guideRenderToken = 0, preparing = false, pendingGuideUrl = null;
+      var currentGuideUrl = null, guideCache = {}, guideCacheOrder = [];
+      var testUrl = null, silentUrl = null;
+      function setSoundStatus(msg, ok) {
+        var el = $("soundStatus");
+        el.textContent = msg || "";
+        el.classList.toggle("ok", !!ok);
+      }
+
+      /* --- Síntesis PCM: notas de piano (fundamental + armónicos que se
+             apagan) mezcladas en un búfer y codificadas como WAV. --- */
+      var SAMPLE_RATE = 22050;
+      var SINE_TABLE = new Float32Array(8192);
+      for (var si = 0; si < 8192; si++) SINE_TABLE[si] = Math.sin(si / 8192 * Math.PI * 2);
+      function addEvent(buf, ev) {
+        var start = Math.floor(ev.t * SAMPLE_RATE);
+        if (start >= buf.length) return;
+        var len = Math.min(buf.length - start, Math.floor(Math.min(ev.dur, 2.4) * SAMPLE_RATE));
+        if (len <= 0) return;
+        var freq = 440 * Math.pow(2, (ev.midi - 69) / 12);
+        var vel = ev.vel * (freq < 220 ? 1.12 : freq > 1100 ? 0.78 : 1);
+        var amp = vel * 0.34;
+        // Decay de piano: la nota se apaga en menos de un segundo y no
+        // sigue sonando sobre el acorde siguiente (antes todo duraba
+        // 2,4 s y los acordes se mezclaban en una masa que no se parecía
+        // a la canción).
+        var tau = Math.max(0.16, Math.min(0.65, ev.dur * 0.35));
+        var decay = Math.exp(-1 / (SAMPLE_RATE * tau));
+        var inc = freq / SAMPLE_RATE * 8192;
+        var inc2 = inc * 2, inc3 = inc * 3, inc4 = inc * 4.01;
+        var p1 = 0, p2 = 0, p3 = 0, p4 = 0, env = 1;
+        var attack = Math.min(160, len);
+        for (var i = 0; i < len; i++) {
+          var a = i < attack ? i / attack : 1;
+          buf[start + i] += amp * a * env * (SINE_TABLE[p1 & 8191] +
+            0.52 * SINE_TABLE[p2 & 8191] + 0.22 * SINE_TABLE[p3 & 8191] +
+            0.08 * SINE_TABLE[p4 & 8191]);
+          p1 += inc; p2 += inc2; p3 += inc3; p4 += inc4;
+          env *= decay;
+          if (env < 0.002 && i > attack) break;
+        }
+      }
+      function encodeWav(buf) {
+        var peak = 0;
+        for (var i = 0; i < buf.length; i++) {
+          var v = Math.abs(buf[i]);
+          if (v > peak) peak = v;
+        }
+        var scale = peak > 0.01 ? 0.95 / peak : 1;
+        var bytes = 44 + buf.length * 2;
+        var ab = new ArrayBuffer(bytes);
+        var dv = new DataView(ab);
+        function wstr(off, s) {
+          for (var j = 0; j < s.length; j++) dv.setUint8(off + j, s.charCodeAt(j));
+        }
+        wstr(0, "RIFF"); dv.setUint32(4, bytes - 8, true); wstr(8, "WAVE");
+        wstr(12, "fmt "); dv.setUint32(16, 16, true);
+        dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+        dv.setUint32(24, SAMPLE_RATE, true); dv.setUint32(28, SAMPLE_RATE * 2, true);
+        dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+        wstr(36, "data"); dv.setUint32(40, buf.length * 2, true);
+        for (var k = 0; k < buf.length; k++) {
+          var s = Math.max(-1, Math.min(1, buf[k] * scale));
+          dv.setInt16(44 + k * 2, Math.round(s * 32767), true);
+        }
+        return URL.createObjectURL(new Blob([ab], { type: "audio/wav" }));
+      }
+      // Genera el WAV por trozos para no congelar la pantalla; token
+      // permite cancelar si se para o se cambia de canción a mitad.
+      function renderEventsToWav(events, durationSec, token, done) {
+        var buf = new Float32Array(Math.ceil(durationSec * SAMPLE_RATE));
+        var idx = 0;
+        function chunk() {
+          if (token !== null && token !== guideRenderToken) return;
+          var end = Math.min(events.length, idx + 16);
+          for (; idx < end; idx++) addEvent(buf, events[idx]);
+          if (idx < events.length) { setTimeout(chunk, 0); return; }
+          done(encodeWav(buf));
+        }
+        chunk();
+      }
+
+      // Acompañamiento automático + (si se pide) la melodía de la guía,
+      // como lista de notas con su instante (fall = espera inicial para
+      // que la primera nota caiga antes de sonar).
+      function collectGuideEvents(song, fall) {
+        var events = [];
+        function push(midi, vel, t, dur) {
+          events.push({ midi: midi, vel: vel, t: fall + t, dur: dur });
+        }
+        var data = parseSong(song);
+        data.chords.forEach(function (ch) {
+          if (ch.beat < startBeat) return;
+          var t0 = (ch.beat - startBeat) * secPerBeat;
+          var dur = ch.dur * secPerBeat;
+          var secName = sectionAt(ch.beat);
+          var big = /Estribillo|Parte grande|Subida/.test(secName);
+          var boost = big ? 1.25 : 1;
+          if (song.ostinato) {
+            // la pieza: el acompañamiento ES el ostinato de la izquierda,
+            // a corcheas desde el primer pulso y sin colchón ni bajo
+            // extra (antes el arpegio genérico entraba medio pulso tarde,
+            // flojo y sobre un acorde sostenido: no se reconocía).
+            // Notas dobles en los pulsos, B3/A3 en los contratiempos,
+            // con pedal: cada nota resuena sobre la siguiente.
+            if (song.ostinatoFinal && ch.beat >= song.totalBeats - 4) {
+              // la pieza, compás 53: acorde final, sin ostinato.
+              ["E3", "B3", "E4"].forEach(function (name, ci) {
+                push(noteToMidi(name), ci === 0 ? 0.72 : 0.55, t0,
+                     Math.max(1.4, dur));
+              });
+              return;
+            }
+            var pattern = song.ostinato[Math.round(ch.beat / ch.dur) % song.ostinato.length];
+            for (var slot = 0; slot < 8; slot++) {
+              if (song.ostinatoSkipBeat === ch.beat + slot * 0.5) continue;
+              var cell = pattern[slot % pattern.length];
+              var onBeat = slot % 2 === 0;
+              cell.forEach(function (name, ci) {
+                push(noteToMidi(name),
+                     (onBeat ? (ci === 0 ? 0.66 : 0.5) : 0.44) * boost,
+                     t0 + slot * 0.5 * secPerBeat,
+                     Math.max(0.8, secPerBeat * 1.6));
+              });
+            }
+            return;
+          }
+          // Acompañamiento como el del vídeo: bajo al cambiar el acorde y
+          // el acorde arpegiado a corcheas en el registro medio, por
+          // debajo de la melodía (antes el arpegio iba una octava arriba,
+          // compitiendo con ella, sobre un colchón que lo emborronaba).
+          var padVel = (levelIdx === 0 ? 0.15 : levelIdx === 1 ? 0.11 : 0.07) * boost;
+          ch.tones.forEach(function (m) { push(m, padVel, t0, Math.min(dur, 1.6)); });
+          var bassMidi = ch.bass >= 48 ? ch.bass - 12 : ch.bass;
+          push(bassMidi, 0.52 * boost, t0, Math.min(dur + 0.4, 1.8));
+          var arpVel = (levelIdx === 0 ? 0.23 : levelIdx === 1 ? 0.14 : 0.08) * boost;
+          var seq = [0, 1, 2, 1];
+          var idx = 0;
+          for (var off = 0.5; off < ch.dur - 0.01; off += 0.5) {
+            var m2 = ch.tones[seq[idx % seq.length] % ch.tones.length];
+            push(m2, arpVel, t0 + off * secPerBeat, 0.9);
+            idx++;
+          }
+        });
+        if (soundMode === "full") {
+          chart.forEach(function (n) {
+            // El ostinato ya suena como acompañamiento: no duplicarlo.
+            if (n.kind === "ostinato") return;
+            var big = /Estribillo|Parte grande|Subida/.test(sectionAt(n.beat));
+            var vel = n.kind === "fill" ? 0.58 : n.kind === "chord" ? 0.6 : n.hand === "L" ? 0.88 : 1.14;
+            push(n.midi, vel * (big ? 1.1 : 1),
+                 n.t, Math.max(1.1, n.durSec + 0.7));
+          });
+        }
+        return events;
+      }
+
+      function cacheGuideUrl(key, url) {
+        if (!guideCache[key]) {
+          guideCache[key] = url;
+          guideCacheOrder.push(key);
+          while (guideCacheOrder.length > 4) {
+            var old = guideCacheOrder.shift();
+            if (guideCache[old] !== currentGuideUrl) URL.revokeObjectURL(guideCache[old]);
+            delete guideCache[old];
+          }
+        }
+        return guideCache[key];
+      }
+      function startGuideAudio(url) {
+        preparing = false;
+        pendingGuideUrl = null;
+        if (currentGuideUrl !== url) { guideAudio.src = url; currentGuideUrl = url; }
+        guideAudio.volume = $("volume").value / 100;
+        try { guideAudio.currentTime = 0; } catch (e) {}
+        var p = guideAudio.play();
+        if (p && p.catch) p.catch(function () {
+          setSoundStatus("Chrome no ha dejado sonar la guía: pulsa ▶ Empezar guía otra vez.");
+          state = "idle";
+          $("readyTag").classList.remove("on");
+          setTransport();
+        });
+      }
+      guideAudio.addEventListener("playing", function () {
+        if (state === "playing" && soundMode !== "off") {
+          setSoundStatus("Sonido activado ✓ sonando por el altavoz multimedia.", true);
+        }
+      });
+      guideAudio.addEventListener("ended", function () {
+        if (state === "playing" && !preparing) finishGuide();
+      });
+      testAudio.addEventListener("playing", function () {
+        setSoundStatus("Sonando ✓ ¿Oyes el arpegio Mi Sol Si Mi? Si no se oye, sube el volumen multimedia del teléfono y quita el modo silencio o los auriculares Bluetooth.", true);
+      });
+      // Arpegio de prueba y silencio de desbloqueo, listos desde el arranque.
+      renderEventsToWav([64, 67, 71, 76].map(function (m, i) {
+        return { midi: m, vel: 1.0, t: i * 0.18, dur: 1.8 };
+      }), 1.9, null, function (url) { testUrl = url; });
+      silentUrl = encodeWav(new Float32Array(Math.floor(SAMPLE_RATE * 0.05)));
+      window.PianoHeroAudio = { guide: guideAudio, test: testAudio };
+
+      /* ================= Teclado de referencia ================= */
+      function whiteCount(lo, hi) {
+        var n = 0;
+        for (var m = lo; m <= hi; m++) if (!isBlack(m)) n++;
+        return n;
+      }
+      function computeRange(notes) {
+        var lo = Infinity, hi = -Infinity;
+        notes.forEach(function (n) { lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); });
+        // El Do central (C4 = 60) siempre en pantalla, para ubicarse en el piano real.
+        lo = Math.min(lo, 60); hi = Math.max(hi, 60);
+        while (isBlack(lo)) lo--;
+        while (isBlack(hi)) hi++;
+        // Como el vídeo: unas dos octavas visibles, expandiendo hacia arriba primero.
+        while (whiteCount(lo, hi) < 15) {
+          if (hi < 84 && (whiteCount(lo, hi) < 13 || lo <= 48)) { hi++; while (isBlack(hi)) hi++; }
+          else { lo--; while (isBlack(lo)) lo--; }
+        }
+        return [lo, hi];
+      }
+      function buildPiano() {
+        pianoEl.innerHTML = "";
+        keyGeom = {}; keyEls = {};
+        var whites = [];
+        for (var m = rangeLow; m <= rangeHigh; m++) if (!isBlack(m)) whites.push(m);
+        var ww = 100 / whites.length;
+        var whiteIndex = {};
+        whites.forEach(function (midi, i) { whiteIndex[midi] = i; });
+        var flats = SONGS[songIdx].flats;
+        [false, true].forEach(function (blackPass) {
+          for (var midi = rangeLow; midi <= rangeHigh; midi++) {
+            if (isBlack(midi) !== blackPass) continue;
+            var el = document.createElement("div");
+            el.className = "key " + (blackPass ? "black" : "white");
+            var centerRatio, widthRatio;
+            if (!blackPass) {
+              var i = whiteIndex[midi];
+              el.style.left = (i * ww) + "%";
+              el.style.width = ww + "%";
+              centerRatio = (i + 0.5) / whites.length;
+              widthRatio = 1 / whites.length;
+            } else {
+              var boundary = (whiteIndex[midi - 1] + 1) / whites.length;
+              var bw = ww * 0.62;
+              el.style.left = "calc(" + (boundary * 100) + "% - " + (bw / 2) + "%)";
+              el.style.width = bw + "%";
+              centerRatio = boundary;
+              widthRatio = bw / 100;
+            }
+            keyGeom[midi] = { center: centerRatio, width: widthRatio, black: blackPass };
+            if (!blackPass) {
+              var name = noteName(midi, flats);
+              if (midi === 60) {
+                el.innerHTML = '<span class="dot"></span>' +
+                  (name ? '<span class="n">' + name + (nameMode === "letters" ? "4" : "") + "</span>" : "");
+              } else if (name) {
+                el.innerHTML = '<span class="n">' + name + "</span>";
+              }
+            }
+            el.dataset.midi = midi;
+            el.setAttribute("role","button");
+            el.setAttribute("aria-label","Tecla " + (noteName(midi, flats) || midi));
+            (function(m, element){
+              element.addEventListener("pointerdown", function(e){
+                e.preventDefault();
+                element.classList.add("pressed");
+                tapKey(m);
+              });
+              ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+                element.addEventListener(ev, function(){ element.classList.remove("pressed"); });
+              });
+            })(midi, el);
+            pianoEl.appendChild(el);
+            keyEls[midi] = el;
+          }
+        });
+      }
+
+      /* ================= Construcción de la guía ================= */
+      function currentSong() { return SONGS[songIdx]; }
+      function rebuild() {
+        var song = currentSong();
+        var lvl = LEVELS[levelIdx];
+        secPerBeat = 60 / (song.bpm * lvl.factor * (speedPct / 100));
+        totalSec = (song.totalBeats - startBeat) * secPerBeat;
+        chart = buildChart(song, levelIdx)
+          .filter(function (n) { return n.beat >= startBeat; })
+          .map(function (n) {
+            return {
+              beat: n.beat, midi: n.midi, dur: n.dur, hand: n.hand, kind: n.kind,
+              t: (n.beat - startBeat) * secPerBeat,
+              durSec: Math.max(0.22, n.dur * secPerBeat)
+            };
+          });
+        computeFingerings(chart);
+        resetGame();
+        var r = computeRange(chart.length ? chart : [{ midi: 60 }]);
+        rangeLow = r[0]; rangeHigh = r[1];
+        buildPiano();
+        $("progressBar").style.width = "0%";
+        lastNextKey = "";
+        updateHudStatic();
+        updateSongCards();
+        updateHint();
+        updateNextStrip(-999);
+      }
+      function sectionAt(beat) {
+        var sections = parseSong(currentSong()).sections;
+        var name = sections[0].name;
+        sections.forEach(function (s) { if (beat >= s.beat) name = s.name; });
+        return name;
+      }
+      function chordAt(beat) {
+        var chords = parseSong(currentSong()).chords;
+        var name = chords[0].name;
+        chords.forEach(function (c) { if (beat >= c.beat) name = c.name; });
+        return name;
+      }
+      function bigSection() {
+        var sections = parseSong(currentSong()).sections;
+        for (var i = 0; i < sections.length; i++) {
+          if (/Estribillo|Parte grande/.test(sections[i].name)) return sections[i];
+        }
+        return null;
+      }
+      function updateHudStatic() {
+        var song = currentSong();
+        var big = bigSection();
+        $("chorusBtn").textContent = big ? "▶ Ir a: " + big.name : "▶ Ir al estribillo";
+        $("chorusBtn").disabled = !big;
+        $("hudSong").textContent = song.title;
+        $("hudSub").textContent = LEVELS[levelIdx].name + " · " + song.keyLabel +
+          " · " + chart.length + " notas · " + Math.round(totalSec) + " s";
+        $("hudRights").innerHTML = rightsBadge(song);
+        $("stage").classList.toggle("grand", levelIdx > 0);
+        $("scoreTitle").textContent = levelIdx <= 1
+          ? "Partitura · con número de dedo" : "Partitura";
+        $("scoreSub").textContent = levelIdx === 0
+          ? "1 pulgar · 2 índice · 3 medio · 4 anular · 5 meñique"
+          : levelIdx === 1
+            ? "Pentagrama doble (sol y fa) · dedo en las dos manos: 1 pulgar … 5 meñique"
+            : "Pentagrama doble (sol y fa), sin números de dedo";
+        $("hudChord").textContent = chordAt(startBeat);
+        $("hudSection").textContent = sectionAt(startBeat);
+        $("legendFill").hidden = !(levelIdx === 0 && song.fills);
+      }
+      function updateHint() {
+        var hint = $("stageHint");
+        var base = levelIdx === 0
+          ? "<strong>Principiante:</strong> pulsa ▶ Empezar guía, coloca la mano derecha sobre tu piano y toca cada tecla amarilla cuando la nota llegue a la línea roja, con el dedo del número que lleva dentro (1 pulgar · 2 índice · 3 medio · 4 anular · 5 meñique). La partitura de arriba avanza a la vez, con el mismo número sobre cada nota. El punto rojo es el Do central (C4)" +
+            (currentSong().fills
+              ? ". Las notas <strong>claritas</strong> son las del acorde entre frase y frase: tócalas también con la misma mano derecha, suaves, y la canción sonará completa a una mano, como en el vídeo Beginner."
+              : ".")
+          : levelIdx === 1
+            ? "<strong>Medio:</strong> mano derecha en las notas amarillas y mano izquierda en los bajos azules de la zona grave, siguiendo la partitura de pentagrama doble. Cada nota lleva el <strong>número del dedo</strong> con el que tocarla, en las dos manos (1 pulgar · 2 índice · 3 medio · 4 anular · 5 meñique): amarillo en la derecha y azul en la izquierda. El punto rojo es el Do central (C4)."
+            : "<strong>Experto:</strong> dos manos y sin respiro: bajos y arpegios azules entre las notas amarillas de la melodía.";
+        hint.innerHTML = base;
+      }
+      function upcomingNotes(now) {
+        var out = [];
+        for (var i = 0; i < chart.length && out.length < 7; i++) {
+          if (chart[i].t >= now - 0.05) out.push(chart[i]);
+        }
+        return out;
+      }
+      function updateNextStrip(now) {
+        var up = upcomingNotes(now);
+        var flats = currentSong().flats;
+        var key = up.map(function (n) { return n.beat + ":" + n.midi; }).join(",");
+        if (key === lastNextKey) return;
+        lastNextKey = key;
+        var strip = $("nextStrip");
+        if (!up.length) {
+          strip.innerHTML = '<span class="lbl">Fin de la guía ♪</span>';
+          $("hudNext").textContent = "♪";
+          $("nextStat").classList.remove("left-hand");
+          return;
+        }
+        var html = '<span class="lbl">Siguen:</span>';
+        up.forEach(function (n, i) {
+          var label = noteName(n.midi, flats) || "♪";
+          if (i > 0) html += '<span class="arrow">→</span>';
+          html += '<span class="chip' + (n.hand === "L" ? " left" : n.kind === "fill" ? " fill" : "") + '">' + label +
+            (levelIdx <= 1 && n.finger ? '<span class="finger" title="Dedo ' + n.finger + '">' + n.finger + "</span>" : "") +
+            "</span>";
+        });
+        strip.innerHTML = html;
+        $("hudNext").textContent = (noteName(up[0].midi, flats) || "♪") +
+          (levelIdx <= 1 && up[0].finger ? " · dedo " + up[0].finger : "");
+        $("nextStat").classList.toggle("left-hand", up[0].hand === "L");
+      }
+
+      /* ================= Selector ================= */
+      /* Derechos de cada melodía, marcados en su ficha (rights):
+         "libre"   = dominio público o tradicional; se podría publicar.
+         "interno" = con derechos; solo practicar en casa, sin publicar
+                     ni subir a Play Store sin licencia.
+         Al añadir una canción nueva hay que ponerle una de las dos; si
+         se olvida, se trata como "interno" por defecto, para que
+         ninguna melodía con derechos se publique por descuido. */
+      function isFree(song) { return song.rights === "libre"; }
+      function rightsBadge(song) {
+        return isFree(song)
+          ? '<span class="rights libre">✓ Libre de derechos</span>'
+          : '<span class="rights interno">© Con derechos · uso interno</span>';
+      }
+      function buildSongCards() {
+        var grid = $("songGrid");
+        grid.innerHTML = "";
+        SONGS.forEach(function (song, i) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "song-card";
+          btn.dataset.cat = song.cat || "all";
+          btn.dataset.rights = isFree(song) ? "libre" : "interno";
+          btn.style.setProperty("--song-accent", song.accent);
+          btn.setAttribute("aria-pressed", i === songIdx ? "true" : "false");
+          btn.innerHTML =
+            '<span class="t">' + song.title + "</span>" +
+            '<span class="c">' + song.composer + "</span>" +
+            rightsBadge(song) +
+            '<span class="m">' + song.mood + "</span>" +
+            '<span class="d" data-meta></span>';
+          btn.addEventListener("click", function () { selectSong(i); });
+          grid.appendChild(btn);
+        });
+        var libres = SONGS.filter(isFree).length;
+        $("rightsCounts").textContent =
+          "Ahora mismo hay " + libres + (libres === 1 ? " libre" : " libres") +
+          ".";
+        updateSongCards();
+      }
+      function updateSongCards() {
+        var cards = $("songGrid").children;
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].setAttribute("aria-pressed", i === songIdx ? "true" : "false");
+          var notes = buildChart(SONGS[i], levelIdx).length;
+          var secs = Math.round(SONGS[i].totalBeats * 60 / (SONGS[i].bpm * LEVELS[levelIdx].factor));
+          cards[i].querySelector("[data-meta]").textContent =
+            LEVELS[levelIdx].name + " · " + notes + " notas · " + secs + " s";
+        }
+        document.querySelectorAll(".level-seg button").forEach(function (b) {
+          b.setAttribute("aria-pressed", parseInt(b.dataset.level, 10) === levelIdx ? "true" : "false");
+        });
+        $("levelDesc").innerHTML = LEVELS[levelIdx].desc;
+      }
+      function buildSectionSelect() {
+        var sel = $("startSection");
+        var sections = parseSong(currentSong()).sections;
+        sel.innerHTML = "";
+        sections.forEach(function (s, i) {
+          var opt = document.createElement("option");
+          opt.value = s.beat;
+          opt.textContent = i === 0 ? "Toda la canción (" + s.name + ")" : s.name;
+          sel.appendChild(opt);
+        });
+        sel.value = String(startBeat);
+        if (sel.value !== String(startBeat)) { startBeat = 0; sel.value = "0"; }
+      }
+      function selectSong(i) {
+        if (state === "playing" || state === "paused") stopGuide();
+        songIdx = i;
+        startBeat = 0;
+        buildSectionSelect();
+        rebuild();
+        setTransport();
+      }
+      function selectLevel(i) {
+        if (i === levelIdx) return;
+        var wasPlaying = state === "playing";
+        if (wasPlaying || state === "paused") stopGuide();
+        levelIdx = i;
+        /* Si la guía estaba sonando, sigue ya en el nivel nuevo desde el
+           mismo punto de partida: cambiar de nivel en la propia canción
+           no obliga a bajar a buscar el botón de empezar. En pausa o sin
+           empezar solo se rehace la guía, sin que suene de sorpresa. */
+        if (wasPlaying) startGuide();
+        else { rebuild(); setTransport(); }
+      }
+
+      /* ================= Flujo de la guía ================= */
+      function setTransport() {
+        syncWakeLock();
+        var playing = state === "playing", paused = state === "paused";
+        $("playBtn").disabled = playing;
+        $("playBtn").textContent = paused ? "▶ Seguir" : (playMode === "game" ? "▶ Empezar juego" : "▶ Empezar guía");
+        $("pauseBtn").disabled = !(playing || paused);
+        $("pauseBtn").textContent = paused ? "▶ Reanudar" : "❚❚ Pausar";
+        $("restartBtn").disabled = !(playing || paused || state === "finished");
+        $("stopBtn").disabled = !(playing || paused);
+        $("speed").disabled = playing || paused;
+        $("soundMode").disabled = playing || paused;
+        $("startSection").disabled = playing || paused;
+      }
+      function startGuide() {
+        var token = ++guideRenderToken;
+        rebuild();
+        resetGame();
+        var fall = LEVELS[levelIdx].fall;
+        state = "playing";
+        preparing = true;
+        pendingGuideUrl = null;
+        $("pauseTag").classList.remove("on");
+        $("readyTag").textContent = "Prepárate…";
+        $("readyTag").classList.add("on");
+        $("stage").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+        setTransport();
+        var key = [songIdx, levelIdx, startBeat, speedPct, soundMode].join("|");
+        var cached = guideCache[key];
+        if (cached) {
+          setSoundStatus(soundMode === "off" ? "Guía sin sonido (así está elegido arriba)." : "Sonando…");
+          startGuideAudio(cached);
+          return;
+        }
+        setSoundStatus(soundMode === "off"
+          ? "Guía sin sonido (así está elegido arriba)."
+          : "Preparando el sonido… un momento.");
+        // Desbloqueo del reproductor dentro del propio toque: suena un
+        // silencio brevísimo y luego, al terminar de generar el WAV, el
+        // mismo reproductor reproduce la guía.
+        guideAudio.src = silentUrl;
+        currentGuideUrl = silentUrl;
+        guideAudio.volume = $("volume").value / 100;
+        var p = guideAudio.play();
+        if (p && p.catch) p.catch(function () {});
+        var events = soundMode === "off" ? [] : collectGuideEvents(currentSong(), fall);
+        renderEventsToWav(events, fall + totalSec + 1.4, token, function (url) {
+          var ready = cacheGuideUrl(key, url);
+          if (token !== guideRenderToken) return;
+          if (state === "playing") {
+            setSoundStatus(soundMode === "off" ? "Guía sin sonido (así está elegido arriba)." : "Sonando…");
+            startGuideAudio(ready);
+          } else if (state === "paused") {
+            preparing = false;
+            pendingGuideUrl = ready;
+            setSoundStatus("Sonido listo: pulsa ▶ Seguir.");
+          }
+        });
+      }
+      function pauseGuide() {
+        if (state !== "playing") return;
+        guideAudio.pause();
+        state = "paused";
+        $("pauseTag").classList.add("on");
+        setTransport();
+      }
+      function resumeGuide() {
+        if (state !== "paused") return;
+        state = "playing";
+        $("pauseTag").classList.remove("on");
+        setTransport();
+        if (pendingGuideUrl) { startGuideAudio(pendingGuideUrl); return; }
+        if (preparing) return; // al terminar de generarse sonará sola
+        var p = guideAudio.play();
+        if (p && p.catch) p.catch(function () {
+          setSoundStatus("Chrome no ha dejado seguir el sonido: pulsa ▶ Seguir otra vez.");
+          state = "paused";
+          $("pauseTag").classList.add("on");
+          setTransport();
+        });
+      }
+      function stopGuide() {
+        guideRenderToken++;
+        preparing = false;
+        pendingGuideUrl = null;
+        guideAudio.pause();
+        try { guideAudio.currentTime = 0; } catch (e) {}
+        state = "idle";
+        $("pauseTag").classList.remove("on");
+        $("readyTag").classList.remove("on");
+        rebuild();
+        setTransport();
+      }
+      function finishGuide() {
+        guideAudio.pause();
+        $("progressBar").style.width = "100%";
+        if (loopOn) { startGuide(); return; }
+        if (playMode === "game") checkMisses(totalSec + 10);
+        state = "finished";
+        if (playMode === "game") showGameResult();
+        $("readyTag").textContent = "Fin ♪";
+        $("readyTag").classList.add("on");
+        setTransport();
+      }
+      function songTime() {
+        if (state === "idle" || preparing || !currentGuideUrl || currentGuideUrl === silentUrl) {
+          return -LEVELS[levelIdx].fall * 0.55;
+        }
+        return guideAudio.currentTime - LEVELS[levelIdx].fall;
+      }
+
+      /* ================= Dibujo ================= */
+      function resizeCanvas() {
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var w = canvas.clientWidth, h = canvas.clientHeight;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function roundRect(x, y, w, h, r) {
+        r = Math.min(r, w / 2, h / 2);
+        ctx2d.beginPath();
+        ctx2d.moveTo(x + r, y);
+        ctx2d.arcTo(x + w, y, x + w, y + h, r);
+        ctx2d.arcTo(x + w, y + h, x, y + h, r);
+        ctx2d.arcTo(x, y + h, x, y, r);
+        ctx2d.arcTo(x, y, x + w, y, r);
+        ctx2d.closePath();
+      }
+      /* ================= Partitura =================
+         Pentagrama que avanza con la guía: la línea roja es «ahora», a la
+         derecha viene lo siguiente. Principiante: clave de sol con el número
+         de dedo en círculo amarillo sobre cada nota. Medio: pentagrama doble
+         (sol + fa) con número de dedo en las dos manos (amarillo arriba,
+         azul abajo). Experto: pentagrama doble sin números. Sostenidos y bemoles van
+         marcados en cada nota, sin armadura que recordar. */
+      function drawScore(now) {
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var W = scoreCanvas.clientWidth, H = scoreCanvas.clientHeight;
+        if (!W || !H) return;
+        if (scoreCanvas.width !== Math.round(W * dpr) || scoreCanvas.height !== Math.round(H * dpr)) {
+          scoreCanvas.width = Math.round(W * dpr);
+          scoreCanvas.height = Math.round(H * dpr);
+        }
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sctx.clearRect(0, 0, W, H);
+        var song = currentSong();
+        var grand = levelIdx > 0;
+        var sp = grand ? 9 : 10.5;               // distancia entre líneas
+        var half = sp / 2;                       // un grado de la escala
+        var trebleTop = grand ? 30 : 46;
+        var bassGap = 40;
+        /* la pieza sube hasta el B6 en el clímax: con el pentagrama de
+           siempre esas notas se salían por arriba y no se veían.
+           Cuando la melodía pasa del C6, el pentagrama se aprieta y
+           baja para que quepa entero, número de dedo incluido. */
+        var maxDia = 38;
+        chart.forEach(function (n) {
+          if (n.hand === "R") maxDia = Math.max(maxDia, diatonic(n.midi, song.flats === "full").dia);
+        });
+        if (maxDia > 42) {
+          sp = grand ? 7.5 : 8.5;
+          half = sp / 2;
+          trebleTop = grand ? 66 : 70;
+          bassGap = 30;
+        }
+        var trebleBottom = trebleTop + 4 * sp;   // Mi4 (dia 30) en la línea de abajo
+        var bassTop = trebleBottom + bassGap;
+        var bassBottom = bassTop + 4 * sp;       // Sol2 (dia 16) en la línea de abajo
+        var playX = Math.max(96, W * 0.30);
+        // Píxeles por pulso: generoso, para que las frases rápidas
+        // (semicorcheas del estribillo de la pieza) no se apelotonen.
+        var ppb = Math.max(52, Math.min(84, W / 9));
+        var beatNow = startBeat + now / secPerBeat;
+        function xAt(beat) { return playX + (beat - beatNow) * ppb; }
+        function yTreble(dia) { return trebleBottom - (dia - 30) * half; }
+        function yBass(dia) { return bassBottom - (dia - 16) * half; }
+
+        // Líneas del pentagrama
+        sctx.strokeStyle = "#4a4230"; sctx.lineWidth = 1;
+        for (var i = 0; i < 5; i++) {
+          sctx.beginPath();
+          sctx.moveTo(6, trebleTop + i * sp); sctx.lineTo(W - 4, trebleTop + i * sp);
+          sctx.stroke();
+          if (grand) {
+            sctx.beginPath();
+            sctx.moveTo(6, bassTop + i * sp); sctx.lineTo(W - 4, bassTop + i * sp);
+            sctx.stroke();
+          }
+        }
+        if (grand) { // llave que une los dos pentagramas
+          sctx.beginPath();
+          sctx.moveTo(8, trebleTop); sctx.lineTo(8, bassBottom);
+          sctx.lineWidth = 2.5; sctx.stroke(); sctx.lineWidth = 1;
+        }
+        // Claves y compás
+        sctx.fillStyle = "#2a2517"; sctx.textAlign = "left"; sctx.textBaseline = "middle";
+        sctx.font = (grand ? 42 : 50) + "px 'Noto Music', 'Segoe UI Symbol', serif";
+        sctx.fillText("𝄞", 10, trebleTop + 2.1 * sp);
+        if (grand) {
+          sctx.font = "34px 'Noto Music', 'Segoe UI Symbol', serif";
+          sctx.fillText("𝄢", 12, bassTop + 1.7 * sp);
+        }
+        var sig = song.timeSig || (song.beatsPerBar === 6 ? ["6", "8"] : [String(song.beatsPerBar), "4"]);
+        sctx.font = "700 15px Georgia, serif"; sctx.textAlign = "center";
+        sctx.fillText(sig[0], 62, trebleTop + sp);
+        sctx.fillText(sig[1], 62, trebleTop + 3 * sp);
+
+        // Líneas de compás y nombre de la parte
+        var bpb = song.beatsPerBar;
+        var barOffset = song.barOffset || 0;
+        var firstBar = Math.max(barOffset, Math.floor((beatNow - playX / ppb - barOffset) / bpb) * bpb + barOffset);
+        sctx.font = "600 9px 'Public Sans', sans-serif";
+        for (var bb = firstBar; xAt(bb) < W; bb += bpb) {
+          var bx = xAt(bb);
+          if (bx < 76) continue;
+          sctx.strokeStyle = "rgba(74,66,48,0.55)";
+          sctx.beginPath();
+          sctx.moveTo(bx, trebleTop);
+          sctx.lineTo(bx, grand ? bassBottom : trebleBottom);
+          sctx.stroke();
+          sctx.fillStyle = "#8a7c55"; sctx.textAlign = "left";
+          sctx.fillText(String(Math.round((bb - barOffset) / bpb) + 1), bx + 3,
+            (grand ? bassBottom : trebleBottom) + 14);
+        }
+        parseSong(song).sections.forEach(function (sec) {
+          var sx = xAt(sec.beat);
+          if (sx < 76 || sx > W - 30) return;
+          sctx.fillStyle = "#8a6d1f";
+          sctx.font = "800 10px 'Public Sans', sans-serif"; sctx.textAlign = "left";
+          sctx.fillText(sec.name.toUpperCase(), sx + 4, Math.max(11, trebleTop - 34));
+        });
+
+        // Notas
+        chart.forEach(function (n) {
+          var x = xAt(n.beat);
+          if (x < 70 || x > W + 24) return;
+          var d = diatonic(n.midi, song.flats === "full");
+          var isBass = grand && n.hand === "L";
+          var y = isBass ? yBass(d.dia) : yTreble(d.dia);
+          var current = now >= n.t - 0.02 && now <= n.t + Math.max(0.3, n.durSec);
+          var past = now > n.t + Math.max(0.3, n.durSec);
+          var ink = current ? "#c62828" : past ? "rgba(42,37,23,0.38)"
+            : n.hand === "L" ? "#075985" : n.kind === "fill" ? "#a16207" : "#2a2517";
+          // Líneas adicionales
+          var topDia = isBass ? 24 : 38, botDia = isBass ? 16 : 30;
+          sctx.strokeStyle = ink; sctx.lineWidth = 1.1;
+          var ld;
+          for (ld = topDia + 2; ld <= d.dia; ld += 2) {
+            var ly1 = isBass ? yBass(ld) : yTreble(ld);
+            sctx.beginPath(); sctx.moveTo(x - 11, ly1); sctx.lineTo(x + 11, ly1); sctx.stroke();
+          }
+          for (ld = botDia - 2; ld >= d.dia; ld -= 2) {
+            var ly2 = isBass ? yBass(ld) : yTreble(ld);
+            sctx.beginPath(); sctx.moveTo(x - 11, ly2); sctx.lineTo(x + 11, ly2); sctx.stroke();
+          }
+          // Alteración
+          if (d.acc) {
+            sctx.fillStyle = ink;
+            sctx.font = "700 17px Georgia, serif";
+            sctx.textAlign = "center"; sctx.textBaseline = "middle";
+            sctx.fillText(d.acc, x - 15, y);
+          }
+          // Plica (y corchete si dura menos de un pulso)
+          var stemUp = isBass ? d.dia < 22 : d.dia < 34;
+          var stemLen = 3.4 * sp;
+          sctx.strokeStyle = ink; sctx.lineWidth = 1.6;
+          sctx.beginPath();
+          if (stemUp) { sctx.moveTo(x + 6.4, y); sctx.lineTo(x + 6.4, y - stemLen); }
+          else { sctx.moveTo(x - 6.4, y); sctx.lineTo(x - 6.4, y + stemLen); }
+          sctx.stroke();
+          if (n.dur < 1) {
+            sctx.beginPath();
+            if (stemUp) {
+              sctx.moveTo(x + 6.4, y - stemLen);
+              sctx.quadraticCurveTo(x + 15, y - stemLen + 5, x + 13, y - stemLen + 14);
+            } else {
+              sctx.moveTo(x - 6.4, y + stemLen);
+              sctx.quadraticCurveTo(x + 3, y + stemLen - 5, x + 1, y + stemLen - 14);
+            }
+            sctx.stroke();
+          }
+          // Cabeza de la nota (hueca si dura 2 pulsos o más)
+          sctx.save();
+          sctx.translate(x, y); sctx.rotate(-0.32);
+          sctx.beginPath();
+          if (n.kind === "fill") sctx.ellipse(0, 0, 5.4, 3.9, 0, 0, Math.PI * 2);
+          else sctx.ellipse(0, 0, 7, 5, 0, 0, Math.PI * 2);
+          if (n.dur >= 2) {
+            sctx.fillStyle = "#f7f1de"; sctx.fill();
+            sctx.strokeStyle = ink; sctx.lineWidth = 2; sctx.stroke();
+          } else {
+            sctx.fillStyle = ink; sctx.fill();
+          }
+          sctx.restore();
+          if (current) {
+            sctx.beginPath();
+            sctx.arc(x, y, 12.5, 0, Math.PI * 2);
+            sctx.strokeStyle = "#c62828"; sctx.lineWidth = 2; sctx.stroke();
+          }
+          // Puntillo
+          if (n.dur === 1.5 || n.dur === 3) {
+            sctx.beginPath();
+            sctx.arc(x + 13, y - (d.dia % 2 === 0 ? half : 0), 2.1, 0, Math.PI * 2);
+            sctx.fillStyle = ink; sctx.fill();
+          }
+          // Número de dedo junto a la nota (Principiante y Medio, las dos
+          // manos): amarillo sobre el pentagrama de sol en la derecha y
+          // azul bajo el pentagrama de fa en la izquierda.
+          if (levelIdx <= 1 && n.finger) {
+            var fy = isBass ? Math.max(y, bassBottom) + 17 : Math.min(y, trebleTop) - 17;
+            sctx.beginPath();
+            sctx.arc(x, fy, 9, 0, Math.PI * 2);
+            sctx.fillStyle = current ? "#c62828"
+              : past ? (isBass ? "rgba(125,211,252,0.45)" : "rgba(245,197,24,0.45)")
+              : isBass ? "#7dd3fc" : "#f5c518";
+            sctx.fill();
+            sctx.strokeStyle = "rgba(42,30,2,0.5)"; sctx.lineWidth = 1; sctx.stroke();
+            sctx.fillStyle = current ? "#fff" : isBass ? "#082f49" : "#2a1e02";
+            sctx.font = "800 12px 'Public Sans', sans-serif";
+            sctx.textAlign = "center"; sctx.textBaseline = "middle";
+            sctx.fillText(String(n.finger), x, fy + 0.5);
+          }
+        });
+
+        // Línea de «ahora»
+        sctx.fillStyle = "rgba(198,40,40,0.85)";
+        sctx.fillRect(playX - 1, trebleTop - 24, 2,
+          (grand ? bassBottom : trebleBottom) - trebleTop + 30);
+      }
+
+      function draw() {
+        requestAnimationFrame(draw);
+        resizeCanvas();
+        var w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        ctx2d.clearRect(0, 0, w, h);
+        var hitY = h - 2;
+        var fall = LEVELS[levelIdx].fall;
+        var now = songTime();
+        checkMisses(now);
+        var song = currentSong();
+        drawScore(now);
+
+        // Carriles alineados con las teclas, como en el vídeo.
+        for (var m = rangeLow; m <= rangeHigh; m++) {
+          var g = keyGeom[m];
+          if (!g) continue;
+          if (g.black) {
+            ctx2d.fillStyle = "rgba(255,255,255,0.045)";
+            ctx2d.fillRect((g.center - g.width / 2) * w, 0, g.width * w, hitY);
+          } else {
+            ctx2d.fillStyle = "rgba(255,255,255,0.07)";
+            ctx2d.fillRect((g.center + g.width / 2) * w - 0.5, 0, 1, hitY);
+          }
+        }
+        // Líneas de compás que descienden.
+        var beatNow = startBeat + now / secPerBeat;
+        var firstBeat = Math.floor(beatNow);
+        for (var b = firstBeat; b < beatNow + fall / secPerBeat + 1; b++) {
+          if (b < startBeat) continue;
+          var by = hitY - (((b - startBeat) * secPerBeat) - now) / fall * hitY;
+          if (by < 0 || by > hitY) continue;
+          var isBar = b % song.beatsPerBar === 0;
+          ctx2d.fillStyle = isBar ? "rgba(255,255,255,0.13)" : "rgba(255,255,255,0.04)";
+          ctx2d.fillRect(0, by, w, isBar ? 1.6 : 1);
+        }
+
+        // Notas que caen: amarillas (derecha) y azules (izquierda), con su letra.
+        var flats = song.flats;
+        var active = {};
+        chart.forEach(function (n) {
+          var geom = keyGeom[n.midi];
+          if (!geom) return;
+          var yBottom = hitY - (n.t - now) / fall * hitY;
+          var noteH = Math.max(levelIdx <= 1 ? 40 : 26, (n.durSec / fall) * hitY * 0.94);
+          var yTop = yBottom - noteH;
+          if (now >= n.t && now <= n.t + Math.max(0.28, n.durSec)) active[n.midi] = n.hand;
+          if (yBottom < -10 || yTop > hitY + 40) return;
+          var noteW = Math.max(16, geom.width * w * (geom.black ? 0.98 : 0.84));
+          var x = geom.center * w - noteW / 2;
+          var alpha = 1;
+          if (now > n.t) alpha = Math.max(0, 1 - (now - n.t) / 0.22);
+          var grad = ctx2d.createLinearGradient(0, yTop, 0, yBottom);
+          if (playMode === "game" && n.result === "good") {
+            grad.addColorStop(0, "#bbf7d0"); grad.addColorStop(1, "#22c55e");
+          } else if (playMode === "game" && n.result === "almost") {
+            grad.addColorStop(0, "#fde68a"); grad.addColorStop(1, "#f59e0b");
+          } else if (playMode === "game" && n.result === "miss") {
+            grad.addColorStop(0, "#9ca3af"); grad.addColorStop(1, "#6b7280");
+          } else if (n.hand === "L") {
+            grad.addColorStop(0, "#a5e3ff"); grad.addColorStop(1, "#38bdf8");
+          } else if (n.kind === "fill") {
+            grad.addColorStop(0, "#faf0cd"); grad.addColorStop(1, "#f3e5bb");
+          } else {
+            grad.addColorStop(0, "#ffec8a"); grad.addColorStop(1, "#ffd93b");
+          }
+          ctx2d.save();
+          ctx2d.globalAlpha = alpha;
+          if (state === "playing" && Math.abs(n.t - now) <= 0.12) {
+            ctx2d.shadowColor = n.hand === "L" ? "#38bdf8" : "#ffe066";
+            ctx2d.shadowBlur = 18;
+          }
+          roundRect(x, yTop, noteW, noteH, 8);
+          ctx2d.fillStyle = grad;
+          ctx2d.fill();
+          ctx2d.shadowBlur = 0;
+          ctx2d.strokeStyle = "rgba(0,0,0,0.18)";
+          ctx2d.lineWidth = 1;
+          ctx2d.stroke();
+          var label = noteName(n.midi, flats);
+          if (label && noteW >= 14) {
+            ctx2d.fillStyle = n.hand === "L" ? "#082f49" : "#4a3602";
+            ctx2d.font = "800 " + (noteW < 22 ? 9 : noteW < 30 ? 10 : 12) + "px 'Public Sans', sans-serif";
+            ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
+            var labelY = (levelIdx <= 1 && n.finger)
+              ? yBottom - Math.min(noteH - 12, 30) : yBottom - Math.min(14, noteH / 2);
+            ctx2d.fillText(label, geom.center * w, labelY);
+          }
+          // Número de dedo dentro de la nota que cae (Principiante y
+          // Medio, en las dos manos).
+          if (levelIdx <= 1 && n.finger && noteW >= 14) {
+            var fr = Math.min(9.5, noteW / 2 - 1.5);
+            var fy = yBottom - fr - 3;
+            ctx2d.beginPath();
+            ctx2d.arc(geom.center * w, fy, fr, 0, Math.PI * 2);
+            ctx2d.fillStyle = n.hand === "L" ? "#082f49" : "#2a1e02";
+            ctx2d.fill();
+            ctx2d.fillStyle = n.hand === "L" ? "#a5e3ff" : "#ffe066";
+            ctx2d.font = "800 " + Math.round(fr * 1.25) + "px 'Public Sans', sans-serif";
+            ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
+            ctx2d.fillText(String(n.finger), geom.center * w, fy + 0.5);
+          }
+          ctx2d.restore();
+        });
+
+        // La tecla se ilumina mientras suena la nota, igual que en el vídeo.
+        for (var midi in keyEls) {
+          var hand = active[midi];
+          keyEls[midi].classList.toggle("active-r", hand === "R");
+          keyEls[midi].classList.toggle("active-l", hand === "L");
+        }
+
+        // Línea de llegada sobre el teclado.
+        ctx2d.fillStyle = "#e05252";
+        ctx2d.fillRect(0, hitY - 1.5, w, 3);
+
+        if (state === "playing" || state === "paused") {
+          if (now > -0.4) $("readyTag").classList.remove("on");
+          $("progressBar").style.width =
+            Math.max(0, Math.min(100, (now / totalSec) * 100)) + "%";
+          var beat = startBeat + Math.max(0, now) / secPerBeat;
+          var sec = sectionAt(beat), cho = chordAt(beat);
+          if ($("hudSection").textContent !== sec) $("hudSection").textContent = sec;
+          if ($("hudChord").textContent !== cho) $("hudChord").textContent = cho;
+          updateNextStrip(now);
+          if (state === "playing" && now > totalSec + 1.0) finishGuide();
+        }
+      }
+
+      /* ================= Controles ================= */
+      document.querySelectorAll(".level-seg button").forEach(function (b) {
+        b.addEventListener("click", function () { selectLevel(parseInt(b.dataset.level, 10)); });
+      });
+      document.querySelectorAll(".mode-seg button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (b.dataset.mode === playMode) return;
+          if (state === "playing" || state === "paused") stopGuide();
+          playMode = b.dataset.mode;
+          document.querySelectorAll(".mode-seg button").forEach(function (x) {
+            x.setAttribute("aria-pressed", x.dataset.mode === playMode ? "true" : "false");
+          });
+          $("stage").classList.toggle("game", playMode === "game");
+          if (playMode === "game") {
+            /* En juego la melodía la pone quien teclea: suena solo el acompañamiento. */
+            soundMode = "backing"; $("soundMode").value = "backing";
+            setSoundStatus("Modo juego: toca las teclas de la pantalla cuando la nota llegue a la línea roja. ✓ verde si aciertas.");
+          } else {
+            soundMode = "full"; $("soundMode").value = "full";
+            setSoundStatus("Modo guía: sigue las notas en tu piano de verdad.");
+          }
+          resetGame(); setTransport();
+        });
+      });
+      $("playBtn").addEventListener("click", function () {
+        if (state === "paused") resumeGuide();
+        else startGuide();
+      });
+      $("pauseBtn").addEventListener("click", function () {
+        if (state === "playing") pauseGuide();
+        else if (state === "paused") resumeGuide();
+      });
+      $("chorusBtn").addEventListener("click", function () {
+        var big = bigSection();
+        if (!big) return;
+        startBeat = big.beat;
+        buildSectionSelect();
+        startGuide();
+      });
+      document.querySelectorAll(".filter-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          document.querySelectorAll(".filter-chip").forEach(function (c) {
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          var f = chip.dataset.filter;
+          document.querySelectorAll(".song-card").forEach(function (card) {
+            /* El filtro vale tanto por tipo (cine, clásicas…) como por
+               derechos (libre / interno). */
+            card.hidden = f !== "all" && card.dataset.cat !== f && card.dataset.rights !== f;
+          });
+        });
+      });
+      $("restartBtn").addEventListener("click", startGuide);
+      $("stopBtn").addEventListener("click", stopGuide);
+      $("loopBtn").addEventListener("click", function () {
+        loopOn = !loopOn;
+        $("loopBtn").setAttribute("aria-pressed", loopOn ? "true" : "false");
+      });
+      $("startSection").addEventListener("change", function (e) {
+        startBeat = parseFloat(e.target.value) || 0;
+        state = "idle";
+        $("readyTag").classList.remove("on");
+        rebuild();
+        setTransport();
+      });
+      $("nameMode").addEventListener("change", function (e) {
+        nameMode = e.target.value;
+        buildPiano();
+        lastNextKey = "";
+        updateNextStrip(state === "playing" || state === "paused" ? songTime() : -999);
+      });
+      $("soundMode").addEventListener("change", function (e) { soundMode = e.target.value; });
+      $("speed").addEventListener("input", function (e) {
+        speedPct = parseInt(e.target.value, 10);
+        $("speedVal").textContent = speedPct + "%";
+        if (state === "idle" || state === "finished") rebuild();
+      });
+      $("volume").addEventListener("input", function (e) {
+        guideAudio.volume = e.target.value / 100;
+        if (e.target.value === "0") setSoundStatus("Volumen de la guía a 0.");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+        if (e.code === "Space") {
+          if (tag === "BUTTON") return;
+          e.preventDefault();
+          if (state === "playing") pauseGuide();
+          else if (state === "paused") resumeGuide();
+          else startGuide();
+        } else if (e.key === "Escape" && (state === "playing" || state === "paused")) {
+          stopGuide();
+        }
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden && state === "playing") pauseGuide();
+        else if (!document.hidden && state === "playing") {
+          syncWakeLock();
+          if (!preparing && guideAudio.paused) {
+            var p = guideAudio.play();
+            if (p && p.catch) p.catch(function () {});
+          }
+        }
+      });
+      window.addEventListener("pagehide", releaseWakeLock);
+      $("soundTestBtn").addEventListener("click", function () {
+        if (state === "paused") {
+          setSoundStatus("La guía está en pausa: pulsa ▶ Seguir y luego prueba el sonido.");
+          return;
+        }
+        if (!testUrl) {
+          setSoundStatus("Un momento: el sonido de prueba aún se está preparando.");
+          return;
+        }
+        // Volumen fijo de prueba: suena aunque la guía esté a 0 o sin sonido.
+        if (testAudio.src !== testUrl) testAudio.src = testUrl;
+        testAudio.volume = 1;
+        try { testAudio.currentTime = 0; } catch (e) {}
+        setSoundStatus("Probando… debe oírse un arpegio (Mi Sol Si Mi).");
+        var p = testAudio.play();
+        if (p && p.catch) p.catch(function () {
+          setSoundStatus("Chrome no ha dejado sonar la prueba: toca el botón otra vez y, si sigue igual, abre la página en Chrome (no en el visor de WhatsApp).");
+        });
+      });
+
+      /* ================= Arranque ================= */
+      buildSongCards();
+      buildSectionSelect();
+      rebuild();
+      setTransport();
+      requestAnimationFrame(draw);
+    })();
+    </script>
+  </body>
+</html>
