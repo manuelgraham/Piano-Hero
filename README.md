@@ -13,6 +13,10 @@ o jugando a teclear en la pantalla del móvil o la tablet, tipo Guitar Hero.
   de aciertos y nota final con estrellas. Suena solo el acompañamiento: la
   melodía la pones tú.
 
+Encima de la partitura va una **barra de progreso movible**: arrástrala con el
+dedo para volver al principio o ir a otra parte de la canción sin bajar a los
+botones, también en pausa.
+
 ## Niveles
 
 Solo tres: **Principiante** (una mano, casi al ritmo real), **Medio** (dos manos,

@@ -217,8 +217,45 @@
       .chip.left .finger { background: #082f49; color: var(--blue); }
       .sound-status { font-size: 0.9rem; font-weight: 700; color: var(--yellow); flex-basis: 100%; }
       .sound-status.ok { color: #8ee08a; }
-      .progress { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 10px; }
-      .progress > div { height: 100%; width: 0%; border-radius: 99px; background: var(--yellow); }
+      /* Barra de progreso movible, encima de la partitura: se arrastra
+         con el dedo para volver al principio o ir a otra parte sin bajar
+         a los botones. Solo barra, sin botón de reiniciar arriba. */
+      .progress-wrap {
+        display: flex; align-items: center; gap: 10px;
+        margin: 2px 0 10px; padding: 4px 2px;
+      }
+      .progress-lbl { font-size: 0.8rem; font-weight: 800; color: var(--stage-ink-2); white-space: nowrap; }
+      .progress-time {
+        font-size: 0.8rem; font-weight: 700; color: var(--stage-ink-2);
+        white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 5.6em; text-align: right;
+      }
+      input#progressSeek {
+        flex: 1 1 auto; width: 100%; min-width: 0; height: 34px; margin: 0;
+        appearance: none; -webkit-appearance: none; background: transparent;
+        cursor: pointer; touch-action: pan-y; --seek-pct: 0%;
+      }
+      input#progressSeek::-webkit-slider-runnable-track {
+        height: 10px; border-radius: 99px;
+        background: linear-gradient(90deg, var(--yellow) var(--seek-pct), rgba(255,255,255,0.16) var(--seek-pct));
+      }
+      input#progressSeek::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none;
+        width: 28px; height: 28px; margin-top: -9px; border-radius: 50%;
+        background: var(--yellow); border: 3px solid #2a1e02;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.55);
+      }
+      input#progressSeek::-moz-range-track {
+        height: 10px; border-radius: 99px; background: rgba(255,255,255,0.16);
+      }
+      input#progressSeek::-moz-range-progress {
+        height: 10px; border-radius: 99px; background: var(--yellow);
+      }
+      input#progressSeek::-moz-range-thumb {
+        width: 22px; height: 22px; border-radius: 50%;
+        background: var(--yellow); border: 3px solid #2a1e02;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.55);
+      }
+      input#progressSeek:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; border-radius: 99px; }
 
       .stage-wrap { position: relative; }
       canvas#fall {
@@ -452,7 +489,14 @@
           </div>
         </div>
         <div class="next-strip" id="nextStrip" aria-live="polite"></div>
-        <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+        <div class="progress-wrap">
+          <span class="progress-lbl" id="progressLbl">Progreso</span>
+          <input type="range" id="progressSeek" min="0" max="1000" step="1" value="0"
+                 aria-labelledby="progressLbl"
+                 aria-label="Barra de progreso de la canción: muévela para volver al principio o ir a otra parte"
+                 title="Mueve la barra para volver al principio o ir a otra parte de la canción" />
+          <span class="progress-time" id="progressTime">0:00 / 0:00</span>
+        </div>
 
         <div class="score-wrap" aria-label="Partitura sincronizada">
           <div class="score-head">
@@ -479,6 +523,10 @@
           <button type="button" class="btn" id="restartBtn" disabled>↻ Desde el principio</button>
           <button type="button" class="btn" id="stopBtn" disabled>■ Parar</button>
           <button type="button" class="btn" id="soundTestBtn">🔊 Probar sonido</button>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:700">Velocidad
+            <input type="range" id="speedStage" min="50" max="140" step="5" value="100" aria-label="Velocidad dentro de la canción" />
+            <span id="speedStageVal">100%</span>
+          </label>
           <span class="sound-status" id="soundStatus" aria-live="polite"></span>
           <div class="legend">
             <span><span class="dot" style="background:var(--yellow)"></span>Mano derecha</span>
@@ -536,6 +584,9 @@
           <li><strong>Cuándo tocar:</strong> cuando la nota amarilla llega a la línea roja y su
           tecla se ilumina. La tira de arriba («Siguen: F# → F# → G…») te avisa de lo que viene
           sin tener que mirar solo la caída.</li>
+          <li><strong>Volver o saltar sin bajar a los botones:</strong> encima de la
+          partitura va la <strong>barra de progreso</strong>; arrástrala con el dedo hasta
+          el principio o hasta la parte que quieras repetir, también en pausa.</li>
           <li><strong>Para practicar una parte:</strong> pulsa «▶ Ir a: Estribillo» (o elige
           «Empezar en: Estribillo»), baja la velocidad al 60–70% y activa «Repetir en bucle».
           Cuando ya te salga, sube la velocidad hasta el 140% o cambia el sonido a
@@ -1250,6 +1301,7 @@
 
       /* ================= Estado ================= */
       var songIdx = 0, levelIdx = 0, nameMode = "letters", speedPct = 100;
+      var renderedSpeedPct = 100; // velocidad con la que se generó el audio actual
       var soundMode = "full", loopOn = false, startBeat = 0;
       var playMode = "guide"; // guide = piano real | game = teclear aquí
       var game = null;
@@ -1406,6 +1458,7 @@
          real de reproducción (evento «playing») para el aviso en pantalla. */
       var guideAudio = $("guideAudio"), testAudio = $("testAudio");
       var guideRenderToken = 0, preparing = false, pendingGuideUrl = null;
+      var seekDragging = false, pendingSeekSec = null;
       var currentGuideUrl = null, guideCache = {}, guideCacheOrder = [];
       var testUrl = null, silentUrl = null;
       function setSoundStatus(msg, ok) {
@@ -1579,7 +1632,12 @@
         pendingGuideUrl = null;
         if (currentGuideUrl !== url) { guideAudio.src = url; currentGuideUrl = url; }
         guideAudio.volume = $("volume").value / 100;
-        try { guideAudio.currentTime = 0; } catch (e) {}
+        var seekSec = pendingSeekSec;
+        pendingSeekSec = null;
+        try {
+          guideAudio.currentTime = (seekSec === null || seekSec <= 0)
+            ? 0 : LEVELS[levelIdx].fall + seekSec;
+        } catch (e) {}
         var p = guideAudio.play();
         if (p && p.catch) p.catch(function () {
           setSoundStatus("Chrome no ha dejado sonar la guía: pulsa ▶ Empezar guía otra vez.");
@@ -1705,7 +1763,7 @@
         var r = computeRange(chart.length ? chart : [{ midi: 60 }]);
         rangeLow = r[0]; rangeHigh = r[1];
         buildPiano();
-        $("progressBar").style.width = "0%";
+        setProgressUI(0, true);
         lastNextKey = "";
         updateHudStatic();
         updateSongCards();
@@ -1896,7 +1954,7 @@
         $("pauseBtn").textContent = paused ? "▶ Reanudar" : "❚❚ Pausar";
         $("restartBtn").disabled = !(playing || paused || state === "finished");
         $("stopBtn").disabled = !(playing || paused);
-        $("speed").disabled = playing || paused;
+        // La velocidad se puede cambiar siempre, también sonando y en pausa, en los tres niveles.
         $("soundMode").disabled = playing || paused;
         $("startSection").disabled = playing || paused;
       }
@@ -1904,6 +1962,9 @@
         var token = ++guideRenderToken;
         rebuild();
         resetGame();
+        renderedSpeedPct = speedPct;
+        guideAudio.playbackRate = 1;
+        try { guideAudio.preservesPitch = true; } catch (e) {}
         var fall = LEVELS[levelIdx].fall;
         state = "playing";
         preparing = true;
@@ -1971,6 +2032,8 @@
         guideRenderToken++;
         preparing = false;
         pendingGuideUrl = null;
+        pendingSeekSec = null;
+        seekDragging = false;
         guideAudio.pause();
         try { guideAudio.currentTime = 0; } catch (e) {}
         state = "idle";
@@ -1981,7 +2044,7 @@
       }
       function finishGuide() {
         guideAudio.pause();
-        $("progressBar").style.width = "100%";
+        setProgressUI(totalSec, true);
         if (loopOn) { startGuide(); return; }
         if (playMode === "game") checkMisses(totalSec + 10);
         state = "finished";
@@ -1995,6 +2058,96 @@
           return -LEVELS[levelIdx].fall * 0.55;
         }
         return guideAudio.currentTime - LEVELS[levelIdx].fall;
+      }
+
+      /* ================= Barra de progreso movible =================
+         Encima de la partitura. Arrastrarla lleva la guía/juego a ese
+         punto (al principio del todo si se deja a la izquierda) sin
+         bajar a los botones; funciona sonando, en pausa, al terminar
+         y también sin empezar (arranca desde ahí). Solo barra: no hay
+         botón de reiniciar arriba. */
+      function formatClock(sec) {
+        sec = Math.max(0, Math.round(sec || 0));
+        return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+      }
+      function setProgressUI(sec, force) {
+        var el = $("progressSeek");
+        if (!el) return;
+        var total = Math.max(0.01, totalSec || 0);
+        var clamped = Math.max(0, Math.min(total, sec || 0));
+        var pct = clamped / total * 100;
+        if (force || !seekDragging) el.value = String(Math.round(pct * 10));
+        el.style.setProperty("--seek-pct", pct + "%");
+        el.setAttribute("aria-valuetext",
+          formatClock(clamped) + " de " + formatClock(total));
+        $("progressTime").textContent = formatClock(clamped) + " / " + formatClock(total);
+      }
+      function recomputeGameAfterSeek(target) {
+        if (!game) return;
+        var keep = { hits: 0, almost: 0, misses: 0, judged: 0 };
+        chart.forEach(function (n) {
+          if (n.t < target - 0.42 && n.judged) {
+            keep.judged++;
+            if (n.result === "good") keep.hits++;
+            else if (n.result === "almost") keep.almost++;
+            else if (n.result === "miss") keep.misses++;
+          } else {
+            /* Lo que queda por delante (o se va a repetir) se juzga de nuevo. */
+            n.judged = false;
+            n.result = null;
+          }
+        });
+        game.hits = keep.hits; game.almost = keep.almost;
+        game.misses = keep.misses; game.judged = keep.judged;
+        game.extra = 0; game.combo = 0; game.maxCombo = 0;
+        updateGameHud();
+        var r = $("gameResult");
+        if (r) { r.classList.remove("on"); r.innerHTML = ""; }
+      }
+      function seekToSeconds(target) {
+        target = Math.max(0, Math.min(totalSec || 0, target || 0));
+        recomputeGameAfterSeek(target);
+        lastNextKey = "";
+        var beat = startBeat + target / secPerBeat;
+        $("hudSection").textContent = sectionAt(beat);
+        $("hudChord").textContent = chordAt(beat);
+        updateNextStrip(target);
+        if (target <= 0) {
+          $("readyTag").textContent = "Prepárate…";
+          if (state === "playing" || state === "paused") $("readyTag").classList.add("on");
+        } else {
+          $("readyTag").classList.remove("on");
+        }
+        setProgressUI(target, true);
+
+        if (state === "idle") {
+          /* Sin empezar: mover la barra arranca la guía desde ahí. */
+          pendingSeekSec = target;
+          startGuide();
+          return;
+        }
+        if (preparing || !currentGuideUrl || currentGuideUrl === silentUrl) {
+          /* El audio aún se está generando: se aplica al estar listo. */
+          pendingSeekSec = target;
+          return;
+        }
+        try {
+          guideAudio.currentTime = target <= 0 ? 0 : LEVELS[levelIdx].fall + target;
+        } catch (e) {}
+        if (state === "finished") {
+          state = "playing";
+          $("pauseTag").classList.remove("on");
+          setTransport();
+          var p = guideAudio.play();
+          if (p && p.catch) p.catch(function () {
+            setSoundStatus("Chrome no ha dejado seguir el sonido: pulsa ▶ Empezar guía otra vez.");
+            state = "paused";
+            $("pauseTag").classList.add("on");
+            setTransport();
+          });
+        }
+        /* En pausa se queda en pausa, ya colocado en el punto elegido:
+           la partitura y las notas se redibujan solas en el bucle. */
       }
 
       /* ================= Dibujo ================= */
@@ -2337,8 +2490,7 @@
 
         if (state === "playing" || state === "paused") {
           if (now > -0.4) $("readyTag").classList.remove("on");
-          $("progressBar").style.width =
-            Math.max(0, Math.min(100, (now / totalSec) * 100)) + "%";
+          setProgressUI(pendingSeekSec !== null ? pendingSeekSec : now);
           var beat = startBeat + Math.max(0, now) / secPerBeat;
           var sec = sectionAt(beat), cho = chordAt(beat);
           if ($("hudSection").textContent !== sec) $("hudSection").textContent = sec;
@@ -2384,6 +2536,7 @@
         var big = bigSection();
         if (!big) return;
         startBeat = big.beat;
+        pendingSeekSec = null;
         buildSectionSelect();
         startGuide();
       });
@@ -2400,7 +2553,31 @@
           });
         });
       });
-      $("restartBtn").addEventListener("click", startGuide);
+      $("restartBtn").addEventListener("click", function () {
+        pendingSeekSec = null;
+        startGuide();
+      });
+      (function () {
+        var seekEl = $("progressSeek");
+        function preview() {
+          seekDragging = true;
+          setProgressUI((parseInt(seekEl.value, 10) || 0) / 1000 * totalSec, true);
+        }
+        seekEl.addEventListener("pointerdown", function () { seekDragging = true; });
+        seekEl.addEventListener("input", preview);
+        seekEl.addEventListener("change", function () {
+          var target = (parseInt(seekEl.value, 10) || 0) / 1000 * totalSec;
+          seekDragging = false;
+          seekToSeconds(target);
+        });
+        seekEl.addEventListener("pointerup", function () {
+          /* Si solo se tocó el mando sin moverlo no llega «change»:
+             soltar el arrastre para que la barra siga a la canción. */
+          setTimeout(function () { seekDragging = false; }, 60);
+        });
+        seekEl.addEventListener("pointercancel", function () { seekDragging = false; });
+        seekEl.addEventListener("blur", function () { seekDragging = false; });
+      })();
       $("stopBtn").addEventListener("click", stopGuide);
       $("loopBtn").addEventListener("click", function () {
         loopOn = !loopOn;
@@ -2420,11 +2597,24 @@
         updateNextStrip(state === "playing" || state === "paused" ? songTime() : -999);
       });
       $("soundMode").addEventListener("change", function (e) { soundMode = e.target.value; });
-      $("speed").addEventListener("input", function (e) {
-        speedPct = parseInt(e.target.value, 10);
-        $("speedVal").textContent = speedPct + "%";
-        if (state === "idle" || state === "finished") rebuild();
-      });
+      function setSpeed(pct) {
+        speedPct = pct;
+        $("speed").value = pct;
+        $("speedStage").value = pct;
+        $("speedVal").textContent = pct + "%";
+        $("speedStageVal").textContent = pct + "%";
+        if (state === "playing" || state === "paused") {
+          // Cambio en directo sin reiniciar: el audio generado se acelera o
+          // frena y las notas/partitura siguen su reloj, en los tres niveles.
+          guideAudio.playbackRate = speedPct / renderedSpeedPct;
+          try { guideAudio.preservesPitch = true; } catch (e) {}
+        } else {
+          guideAudio.playbackRate = 1;
+          rebuild();
+        }
+      }
+      $("speed").addEventListener("input", function (e) { setSpeed(parseInt(e.target.value, 10)); });
+      $("speedStage").addEventListener("input", function (e) { setSpeed(parseInt(e.target.value, 10)); });
       $("volume").addEventListener("input", function (e) {
         guideAudio.volume = e.target.value / 100;
         if (e.target.value === "0") setSoundStatus("Volumen de la guía a 0.");
