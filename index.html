@@ -2672,5 +2672,246 @@
       requestAnimationFrame(draw);
     })();
     </script>
-  </body>
+  <!-- Guía de solfeo / ejercicio de lenguaje musical -->
+<style>
+  .lm-menu-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:80;width:52px;height:52px;border-radius:50%;border:2px solid var(--yellow-deep,#f5c518);background:rgba(27,27,27,.94);color:var(--yellow,#ffe066);font-size:30px;font-weight:900;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .lm-backdrop{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:none;align-items:stretch;justify-content:center;padding:12px}
+  .lm-backdrop.on{display:flex}
+  .lm-sheet{background:#171713;color:#f5f2e9;border:1.5px solid #4a4433;border-radius:22px;max-width:920px;width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+  .lm-head{position:sticky;top:-20px;z-index:2;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:#171713;padding:20px 0 12px;margin:-20px 0 8px;border-bottom:1px solid #3a362b}
+  .lm-head h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.55rem,4vw,2.3rem);margin:0;line-height:1.15}
+  .lm-head p{margin:6px 0 0;color:#c9c2b2;line-height:1.5}
+  .lm-close{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:1.5px solid #57503f;background:#24231e;color:#fff;font-size:24px;font-weight:900}
+  .lm-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .lm-nav a{color:#2a1e02;background:#ffe066;border-radius:999px;padding:8px 13px;font-weight:900;text-decoration:none;font-size:.9rem}
+  .lm-card{background:#22211c;border:1px solid #3a362b;border-radius:18px;padding:16px;margin:14px 0;line-height:1.62}
+  .lm-card h3{margin:0 0 10px;font-size:1.25rem;color:#ffe066}
+  .lm-card p{margin:8px 0;color:#eee8da}.lm-card li{margin:6px 0;color:#eee8da}
+  .lm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
+  .lm-mini{background:#191914;border:1px solid #39362c;border-radius:14px;padding:12px}
+  .lm-mini strong{color:#ffe066}.lm-big{font-size:2rem;line-height:1.25;letter-spacing:.04em}
+  .lm-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.96rem}
+  .lm-table th,.lm-table td{border-bottom:1px solid #3a362b;padding:9px 7px;text-align:left;vertical-align:top}
+  .lm-table th{color:#ffe066}.lm-symbol{font-size:1.75rem;line-height:1;white-space:nowrap}
+  .lm-staff{background:#f7f1de;color:#282315;border-radius:14px;padding:14px;margin:12px 0;overflow-x:auto}
+  .lm-staff-lines{position:relative;min-width:560px;height:132px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 21px,#4b4433 21px,#4b4433 23px);border-left:3px solid #4b4433;border-right:6px double #4b4433}
+  .lm-clef{position:absolute;left:12px;top:-8px;font-size:92px;line-height:1}.lm-clef.bass{top:16px;font-size:72px}
+  .lm-note-dot{position:absolute;width:24px;height:17px;border:3px solid #282315;border-radius:50%;background:#282315;transform:rotate(-14deg)}
+  .lm-note-dot.open{background:#f7f1de}.lm-note-label{position:absolute;transform:translateX(-50%);font-weight:900;font-size:.85rem}
+  .lm-keys{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:12px 0}
+  .lm-key{background:linear-gradient(#fff,#e9e2d2);color:#29251a;border-radius:0 0 9px 9px;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:8px 2px;font-weight:900;text-align:center}
+  .lm-key small{font-weight:700;color:#665f4d}.lm-key.black-note{background:#26231d;color:#ffe066}
+  .lm-callout{border-left:5px solid #ffe066;background:#2a2512;border-radius:10px;padding:11px 13px;margin:12px 0;color:#fff4c2}
+  .lm-exercise button{border:1.5px solid #57503f;background:#2b2a24;color:#fff;border-radius:999px;padding:9px 15px;font-weight:900;margin:4px}
+  .lm-exercise button.right{background:#166534;border-color:#22c55e}.lm-exercise button.wrong{background:#7f1d1d;border-color:#ef4444}
+  .lm-answer{min-height:1.6em;font-weight:900;color:#ffe066}
+  @media(max-width:600px){.lm-backdrop{padding:0}.lm-sheet{border-radius:0;max-height:100dvh;padding:16px}.lm-head{top:-16px;margin:-16px 0 8px;padding-top:16px}.lm-menu-btn{width:48px;height:48px}.lm-keys{grid-template-columns:repeat(7,minmax(38px,1fr));overflow-x:auto}.lm-key{min-height:92px;font-size:.85rem}}
+</style>
+<button type="button" class="lm-menu-btn" id="lmMenuBtn" aria-label="Abrir guía de solfeo y lenguaje musical" aria-haspopup="dialog" aria-controls="lmGuide" title="Guía de solfeo">⋯</button>
+<div class="lm-backdrop" id="lmBackdrop" hidden>
+  <section class="lm-sheet" id="lmGuide" role="dialog" aria-modal="true" aria-labelledby="lmTitle">
+    <div class="lm-head">
+      <div>
+        <h2 id="lmTitle">🎼 Guía de solfeo</h2>
+        <p><strong>Ejercicio de lenguaje musical:</strong> todo lo básico para leer una partitura de piano sin agobio.</p>
+      </div>
+      <button type="button" class="lm-close" id="lmCloseBtn" aria-label="Cerrar guía">×</button>
+    </div>
+    <nav class="lm-nav" aria-label="Apartados de la guía">
+      <a href="#lm-notas">Notas</a><a href="#lm-pentagrama">Pentagrama</a><a href="#lm-claves">Claves</a>
+      <a href="#lm-figuras">Figuras</a><a href="#lm-silencios">Silencios</a><a href="#lm-compas">Compás</a>
+      <a href="#lm-alteraciones">Alteraciones</a><a href="#lm-dedos">Dedos</a><a href="#lm-simbolos">Símbolos</a>
+      <a href="#lm-ejercicios">Ejercicios</a>
+    </nav>
+
+    <article class="lm-card" id="lm-notas">
+      <h3>1 · Las notas: Do Re Mi Fa Sol La Si</h3>
+      <p>En el piano se repiten siempre en el mismo orden. En Piano Hero también aparecen con letras internacionales:</p>
+      <div class="lm-keys" aria-label="Notas blancas del piano">
+        <div class="lm-key">Do<small>C</small></div><div class="lm-key">Re<small>D</small></div>
+        <div class="lm-key">Mi<small>E</small></div><div class="lm-key">Fa<small>F</small></div>
+        <div class="lm-key">Sol<small>G</small></div><div class="lm-key">La<small>A</small></div>
+        <div class="lm-key">Si<small>B</small></div>
+      </div>
+      <ul>
+        <li><strong>Teclas blancas:</strong> Do, Re, Mi, Fa, Sol, La, Si y otra vez Do.</li>
+        <li><strong>Octava:</strong> distancia de un Do al siguiente Do. Suena “la misma nota”, pero más aguda o más grave.</li>
+        <li><strong>Do central:</strong> el Do que está cerca del centro del piano; suele ser la referencia para empezar.</li>
+        <li>Hacia la <strong>derecha</strong> el sonido sube (agudo); hacia la <strong>izquierda</strong> baja (grave).</li>
+        <li>Entre Mi–Fa y Si–Do no hay tecla negra. En los demás huecos sí.</li>
+      </ul>
+      <div class="lm-callout">Truco: los grupos de <strong>dos teclas negras</strong> señalan el Do justo a su izquierda. Los de <strong>tres negras</strong> señalan el Fa a su izquierda.</div>
+    </article>
+
+    <article class="lm-card" id="lm-pentagrama">
+      <h3>2 · El pentagrama</h3>
+      <p>Es el conjunto de <strong>cinco líneas horizontales</strong> donde se escriben las notas. Cuanto más arriba está una nota, más aguda suena; cuanto más abajo, más grave.</p>
+      <div class="lm-staff" aria-label="Ejemplo de pentagrama en clave de sol">
+        <div class="lm-staff-lines">
+          <span class="lm-clef">𝄞</span>
+          <span class="lm-note-dot" style="left:150px;top:96px"></span><span class="lm-note-label" style="left:162px;top:116px">Mi</span>
+          <span class="lm-note-dot" style="left:225px;top:84px"></span><span class="lm-note-label" style="left:237px;top:116px">Fa</span>
+          <span class="lm-note-dot" style="left:300px;top:73px"></span><span class="lm-note-label" style="left:312px;top:116px">Sol</span>
+          <span class="lm-note-dot" style="left:375px;top:62px"></span><span class="lm-note-label" style="left:387px;top:116px">La</span>
+          <span class="lm-note-dot" style="left:450px;top:51px"></span><span class="lm-note-label" style="left:462px;top:116px">Si</span>
+        </div>
+      </div>
+      <ul>
+        <li>Las notas pueden caer <strong>sobre una línea</strong> o <strong>en un espacio</strong> entre líneas.</li>
+        <li>Si se salen del pentagrama se añaden <strong>líneas adicionales</strong> cortitas.</li>
+        <li>En piano se usan dos pentagramas unidos: arriba normalmente mano derecha y abajo mano izquierda. Juntos forman el <strong>gran pentagrama</strong>.</li>
+        <li>La <strong>plica</strong> es el palito de la nota. Si va hacia arriba o hacia abajo no cambia el sonido; solo facilita la lectura.</li>
+        <li>El <strong>corchete</strong> une corcheas o semicorcheas seguidas.</li>
+      </ul>
+    </article>
+
+    <article class="lm-card" id="lm-claves">
+      <h3>3 · Las claves</h3>
+      <div class="lm-grid">
+        <div class="lm-mini"><span class="lm-big">𝄞</span><br><strong>Clave de Sol</strong><br>Normalmente mano derecha. Su espiral rodea la segunda línea, que es Sol.<br><br>Líneas de abajo arriba: <strong>Mi · Sol · Si · Re · Fa</strong>.<br>Espacios: <strong>Fa · La · Do · Mi</strong>.</div>
+        <div class="lm-mini"><span class="lm-big">𝄢</span><br><strong>Clave de Fa</strong><br>Normalmente mano izquierda. Los dos puntos rodean la cuarta línea, que es Fa.<br><br>Líneas: <strong>Sol · Si · Re · Fa · La</strong>.<br>Espacios: <strong>La · Do · Mi · Sol</strong>.</div>
+        <div class="lm-mini"><span class="lm-big">𝄡</span><br><strong>Clave de Do</strong><br>Se usa en viola, violonchelo y otros instrumentos. En piano para empezar casi no aparece.</div>
+      </div>
+      <div class="lm-callout">No memorices todo de golpe: aprende primero Do central, Sol en clave de Sol y Fa en clave de Fa. Desde ahí cuentas un paso cada línea o espacio.</div>
+    </article>
+
+    <article class="lm-card" id="lm-figuras">
+      <h3>4 · Figuras: cuánto dura cada nota</h3>
+      <p>Tomando la <strong>negra como 1 pulso</strong>, como en un compás de 4/4:</p>
+      <table class="lm-table">
+        <thead><tr><th>Figura</th><th>Nombre</th><th>Duración</th><th>Cómo reconocerla</th></tr></thead>
+        <tbody>
+          <tr><td class="lm-symbol">𝅝</td><td><strong>Redonda</strong></td><td>4 pulsos</td><td>Óvalo vacío, sin plica.</td></tr>
+          <tr><td class="lm-symbol">𝅗𝅥</td><td><strong>Blanca</strong></td><td>2 pulsos</td><td>Óvalo vacío con plica.</td></tr>
+          <tr><td class="lm-symbol">𝅘𝅥</td><td><strong>Negra</strong></td><td>1 pulso</td><td>Óvalo relleno con plica.</td></tr>
+          <tr><td class="lm-symbol">𝅘𝅥𝅮</td><td><strong>Corchea</strong></td><td>½ pulso</td><td>Negra con un corchete o banderita. Entran 2 por pulso.</td></tr>
+          <tr><td class="lm-symbol">𝅘𝅥𝅯</td><td><strong>Semicorchea</strong></td><td>¼ de pulso</td><td>Dos corchetes. Entran 4 por pulso.</td></tr>
+          <tr><td class="lm-symbol">𝅘𝅥𝅰</td><td><strong>Fusa</strong></td><td>⅛ de pulso</td><td>Tres corchetes. Entran 8 por pulso.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>Puntillo</strong> (una nota seguida de un punto): añade la mitad de su duración. Negra con puntillo = 1½ pulsos.</li>
+        <li><strong>Ligadura:</strong> arco entre dos notas iguales; se suman y se toca una sola vez.</li>
+        <li><strong>Tresillo:</strong> tres notas en el tiempo de dos. Se marca con un 3.</li>
+        <li><strong>Arco de fraseo:</strong> parecido a la ligadura, pero une notas distintas e indica tocarlas unidas y con sentido musical.</li>
+      </ul>
+    </article>
+
+    <article class="lm-card" id="lm-silencios">
+      <h3>5 · Silencios: también se cuentan</h3>
+      <table class="lm-table">
+        <thead><tr><th>Silencio</th><th>Nombre</th><th>Duración en 4/4</th></tr></thead>
+        <tbody>
+          <tr><td class="lm-symbol">𝄻</td><td>De redonda</td><td>4 pulsos / compás entero</td></tr>
+          <tr><td class="lm-symbol">𝄼</td><td>De blanca</td><td>2 pulsos</td></tr>
+          <tr><td class="lm-symbol">𝄽</td><td>De negra</td><td>1 pulso</td></tr>
+          <tr><td class="lm-symbol">𝄾</td><td>De corchea</td><td>½ pulso</td></tr>
+          <tr><td class="lm-symbol">𝄿</td><td>De semicorchea</td><td>¼ de pulso</td></tr>
+        </tbody>
+      </table>
+      <p>Durante el silencio no se toca, pero el pulso sigue. Contarlo es tan importante como tocar la nota.</p>
+    </article>
+
+    <article class="lm-card" id="lm-compas">
+      <h3>6 · Compás, barras y repeticiones</h3>
+      <div class="lm-grid">
+        <div class="lm-mini"><strong>4/4</strong><br>Cuatro negras por compás. El más común.</div>
+        <div class="lm-mini"><strong>3/4</strong><br>Tres negras por compás: vals, “un-dos-tres”.</div>
+        <div class="lm-mini"><strong>2/4</strong><br>Dos negras por compás: marcha o polca.</div>
+        <div class="lm-mini"><strong>6/8</strong><br>Seis corcheas, normalmente agrupadas en dos impulsos de tres.</div>
+      </div>
+      <ul>
+        <li>El número de arriba dice <strong>cuántas figuras</strong> caben; el de abajo, <strong>de qué tipo</strong> (4 = negras, 8 = corcheas).</li>
+        <li><strong>Línea divisoria:</strong> separa un compás del siguiente.</li>
+        <li><strong>Doble barra:</strong> marca una sección. Barra final gruesa: se acabó.</li>
+        <li><strong>𝄆 … 𝄇</strong> repetir lo que hay entre los signos.</li>
+        <li><strong>1.ª y 2.ª casilla:</strong> primera vez se toca la casilla 1; al repetir se salta a la 2.</li>
+        <li><strong>D.C. / D.S. al Fine:</strong> volver al principio o al signo y terminar donde pone Fine.</li>
+        <li><strong>Tempo:</strong> velocidad. ♩ = 60 significa 60 negras por minuto, una por segundo.</li>
+      </ul>
+    </article>
+
+    <article class="lm-card" id="lm-alteraciones">
+      <h3>7 · Sostenidos, bemoles y armadura</h3>
+      <table class="lm-table">
+        <tbody>
+          <tr><td class="lm-symbol">♯</td><td><strong>Sostenido</strong></td><td>Sube la nota medio tono: Fa♯ es la tecla negra a la derecha de Fa.</td></tr>
+          <tr><td class="lm-symbol">♭</td><td><strong>Bemol</strong></td><td>Baja la nota medio tono: Si♭ es la tecla negra a la izquierda de Si.</td></tr>
+          <tr><td class="lm-symbol">♮</td><td><strong>Becuadro</strong></td><td>Anula un sostenido o bemol anterior y devuelve la nota natural.</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Una alteración dentro del compás suele valer para esa misma nota hasta que termina el compás.</li>
+        <li>La <strong>armadura</strong> son los sostenidos o bemoles escritos al principio, tras la clave. Valen para toda la pieza.</li>
+        <li><strong>Enarmónicas:</strong> dos nombres para la misma tecla, por ejemplo Fa♯ y Sol♭.</li>
+        <li>En Piano Hero, <strong>F#</strong> significa Fa sostenido y <strong>Bb</strong> significa Si bemol.</li>
+      </ul>
+    </article>
+
+    <article class="lm-card" id="lm-dedos">
+      <h3>8 · Número de los dedos</h3>
+      <div class="lm-grid">
+        <div class="lm-mini"><strong>Mano derecha</strong><br>1 pulgar · 2 índice · 3 corazón<br>4 anular · 5 meñique</div>
+        <div class="lm-mini"><strong>Mano izquierda</strong><br>1 pulgar · 2 índice · 3 corazón<br>4 anular · 5 meñique</div>
+      </div>
+      <p>En Piano Hero, las notas <strong style="color:#ffe066">amarillas</strong> suelen ser mano derecha y las <strong style="color:#7dd3fc">azules</strong> mano izquierda. El número dentro del círculo indica el dedo recomendado.</p>
+      <div class="lm-callout">Posición inicial en Do: mano derecha 1-2-3-4-5 sobre Do-Re-Mi-Fa-Sol. Mano izquierda 5-4-3-2-1 sobre Do-Re-Mi-Fa-Sol grave. Dedos curvos, muñeca suelta y sin encoger los hombros.</div>
+    </article>
+
+    <article class="lm-card" id="lm-simbolos">
+      <h3>9 · Dinámica y otros símbolos</h3>
+      <table class="lm-table">
+        <tbody>
+          <tr><td class="lm-symbol">p · mp · mf · f</td><td>Piano (suave), mezzopiano, mezzoforte y forte (fuerte).</td></tr>
+          <tr><td class="lm-symbol">&lt; &nbsp; &gt;</td><td>Crescendo: cada vez más fuerte. Diminuendo: cada vez más suave.</td></tr>
+          <tr><td class="lm-symbol">·</td><td>Staccato, si el punto va encima o debajo de la nota: corta y suelta. No confundir con el puntillo de duración, que va a la derecha.</td></tr>
+          <tr><td class="lm-symbol">&gt;</td><td>Acento: esa nota se marca un poco más.</td></tr>
+          <tr><td class="lm-symbol">𝄐</td><td>Calderón: alargar la nota o silencio a criterio del intérprete.</td></tr>
+          <tr><td class="lm-symbol">𝄔</td><td>Arpegio: notas del acorde una tras otra, rápidamente, en vez de todas a la vez.</td></tr>
+          <tr><td class="lm-symbol">8va</td><td>Tocar una octava más aguda de lo escrito mientras dure la línea.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Acorde:</strong> varias notas a la vez. <strong>Intervalo:</strong> distancia entre dos notas. <strong>Escala:</strong> notas ordenadas subiendo o bajando. <strong>Arpegio:</strong> notas de un acorde desplegadas.</p>
+    </article>
+
+    <article class="lm-card lm-exercise" id="lm-ejercicios">
+      <h3>10 · Ejercicios rápidos de lenguaje musical</h3>
+      <p><strong>Ejercicio 1:</strong> ¿Qué nota es la letra <strong>G</strong> en Piano Hero?</p>
+      <div>
+        <button type="button" data-lm-answer="wrong">Fa</button>
+        <button type="button" data-lm-answer="right">Sol</button>
+        <button type="button" data-lm-answer="wrong">La</button>
+      </div>
+      <p class="lm-answer" id="lmAnswer" aria-live="polite"></p>
+      <ol>
+        <li>Di en voz alta Do-Re-Mi-Fa-Sol-La-Si-Do subiendo y bajando, señalando cada tecla.</li>
+        <li>Palmea un compás 4/4: negra, negra, dos corcheas, negra. Cuenta “1, 2, 3-y, 4”.</li>
+        <li>Toca con mano derecha Do-Re-Mi-Fa-Sol usando dedos 1-2-3-4-5; luego vuelve.</li>
+        <li>Busca tres Fa♯ en el piano: tecla negra a la derecha de cada Fa.</li>
+        <li>Lee una fila de la partitura diciendo solo nombres, sin tocar; después toca despacio.</li>
+      </ol>
+      <div class="lm-callout">Regla de oro: primero ritmo y notas despacio. La velocidad llega después; tocar rápido y mal solo entrena el error.</div>
+    </article>
+  </section>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('lmMenuBtn'), back=document.getElementById('lmBackdrop'), close=document.getElementById('lmCloseBtn');
+  if(!btn||!back||!close||btn.dataset.lmReady)return; btn.dataset.lmReady='1';
+  var lastFocus=null;
+  function openGuide(){lastFocus=document.activeElement;back.hidden=false;requestAnimationFrame(function(){back.classList.add('on');close.focus();});document.body.style.overflow='hidden';}
+  function closeGuide(){back.classList.remove('on');back.hidden=true;document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+  btn.addEventListener('click',openGuide); close.addEventListener('click',closeGuide);
+  back.addEventListener('click',function(e){if(e.target===back)closeGuide();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!back.hidden)closeGuide();});
+  back.querySelectorAll('.lm-nav a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});});
+  back.querySelectorAll('[data-lm-answer]').forEach(function(b){b.addEventListener('click',function(){
+    back.querySelectorAll('[data-lm-answer]').forEach(function(x){x.classList.remove('right','wrong');});
+    var ok=b.dataset.lmAnswer==='right'; b.classList.add(ok?'right':'wrong');
+    document.getElementById('lmAnswer').textContent=ok?'✓ ¡Bien! G es Sol.':'✗ Casi: G es Sol.';
+  });});
+})();
+</script>
+
+</body>
 </html>
